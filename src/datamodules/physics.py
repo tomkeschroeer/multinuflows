@@ -216,24 +216,26 @@ class Mom4Vec:
         return Mom4Vec(self.mom[idx], self.oth[idx], is_cartesian=self.is_cartesian)
 
 
-def change_cords(
-    data: T.tensor, old_cords: list, new_cords: list
-) -> Tuple[T.Tensor, list]:
-    """Converts a tensor from spherical/to cartesian coordinates
+def change_from_ptetaphiE(
+    data: np.ndarray, old_cords: list, new_cords: list, n_dim: int = 0
+) -> Tuple[np.ndarray, list]:
+    """Converts a tensor from spherical to a new set of coordinates
 
-    args:
-        data: A multidimensional tensor containin the sperical components
-        old_names: The current names of the coords
-        new_names: The new coords to calculate
-    returns:
-        new_values, new_names
-
-    Makes assumptions on based on number of features in final dimension
+    Makes assumptions on based on number of features in final dimension if n_dim is
+    not explictly set
     - 2D = pt, phi
     - 3D = pt, eta, phi
     - 4D = pt, eta, phi, energy
-    - 4D+ = pt, eta, phi, energy, other (not changed, always kept)
+    - 4D+ = pt, eta, phi, energy, other... (other is not changed, always kept)
 
+    Args:
+        data: A multidimensional tensor containing the sperical components
+        old_names: The current names of the coords
+        new_names: The new coords to calculate
+        n_dim: The number of dimensions to transform, if 0 it will be assumed
+
+    Returns:
+        new_values, new_names
     """
 
     ## Allow a string to be given which can be seperated into a list
@@ -257,34 +259,34 @@ def change_cords(
         ]:
             raise ValueError(f"Unknown coordinate name: {new_nm}")
 
-    ## Calculate the number of features in the final dimension
-    n_dim = data.shape[-1]
+    # Calculate the number of kinematic features in the final dimension
+    n_dim = n_dim or min(4, data.shape[-1])
 
     ## Create the slices
     pt = data[..., 0:1]
     eta = data[..., 1:2] if n_dim > 2 else empty_0dim_like(data)
     phi = data[..., 2:3] if n_dim > 2 else data[..., 1:2]
     eng = data[..., 3:4] if n_dim > 3 else empty_0dim_like(data)
-    oth = data[..., 4:] if n_dim > 4 else empty_0dim_like(data)
+    oth = data[..., n_dim:]
 
     ## If energy is empty then we might try use pt and eta
     if eng.shape[-1] == 0 and eta.shape[-1] > 0:
-        eng = pt * T.cosh(eta)
+        eng = pt * np.cosh(eta)
 
     ## A dictionary for calculating the supported new variables
     ## Using lambda functions like this prevents execution every time
     new_coord_fns = {
         "pt": lambda: pt,
-        "log_pt": lambda: pt.log(),
+        "log_pt": lambda: np.log(pt),
         "energy": lambda: eng,
-        "log_energy": lambda: eng.log(),
+        "log_energy": lambda: np.log(eng),
         "phi": lambda: phi,
-        "cos": lambda: T.cos(phi),
-        "sin": lambda: T.sin(phi),
+        "cos": lambda: np.cos(phi),
+        "sin": lambda: np.sin(phi),
         "eta": lambda: eta,
-        "px": lambda: pt * T.cos(phi),
-        "py": lambda: pt * T.sin(phi),
-        "pz": lambda: pt * T.sinh(eta),
+        "px": lambda: pt * np.cos(phi),
+        "py": lambda: pt * np.sin(phi),
+        "pz": lambda: pt * np.sinh(eta),
         "oth": lambda: oth,
     }
 
@@ -293,9 +295,9 @@ def change_cords(
     new_coords = {key: val for key, val in new_coords.items() if val.shape[-1] != 0}
 
     ## Return the combined tensors and the collection of new names (with unchanged)
-    new_vals = T.cat(list(new_coords.values()) + [oth], dim=-1)
+    new_vals = np.concatenate(list(new_coords.values()) + [oth], axis=-1)
     new_names = list(new_coords.keys())
-    new_names += old_names[4:]
+    new_names += old_names[n_dim:]
 
     return new_vals, new_names
 
