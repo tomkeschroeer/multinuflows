@@ -1,0 +1,25 @@
+gnn_kwargs:
+  num_blocks: 5
+  gnb_kwargs:
+    do_globs: True
+    pers_edges: True
+    edge_block_kwargs:
+      msg_type: sr
+      do_ln: True
+      use_net: True
+      pool_type: attn
+      rsdl_type: add
+      feat_kwargs: *__fnet
+      attn_kwargs: *__anet
+    node_block_kwargs:
+      do_ln: True
+      use_net: True
+      pool_type: attn
+      rsdl_type: add
+      feat_kwargs: *__fnet
+      attn_kwargs: *__anet
+    glob_block_kwargs:
+      do_ln: True
+      use_net: True
+      rsdl_type: add
+      feat_kwargs: *__fnet
