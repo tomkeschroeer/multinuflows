@@ -277,9 +277,9 @@ def change_from_ptetaphiE(
     ## Using lambda functions like this prevents execution every time
     new_coord_fns = {
         "pt": lambda: pt,
-        "log_pt": lambda: np.log(pt),
+        "log_pt": lambda: np.log(pt + 1e-8),
         "energy": lambda: eng,
-        "log_energy": lambda: np.log(eng),
+        "log_energy": lambda: np.log(eng + 1e-8),
         "phi": lambda: phi,
         "cos": lambda: np.cos(phi),
         "sin": lambda: np.sin(phi),
