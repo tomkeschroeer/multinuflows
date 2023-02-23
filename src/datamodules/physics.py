@@ -33,7 +33,7 @@ class Mom4Vec:
             n_mom: How many variables in the list refer to momentum
         """
 
-        ## Save the attributes
+        # Save the attributes
         self.is_cartesian = is_cartesian
         if isinstance(data, T.Tensor):
             self.is_tensor = True
@@ -45,13 +45,13 @@ class Mom4Vec:
                 "or a numpy array!"
             )
 
-        ## Create the 4 momentum array/tensor
+        # Create the 4 momentum array/tensor
         if self.is_tensor:
             self.mom = T.zeros((*data.shape[:-1], 4), dtype=T.float32)
         else:
             self.mom = np.zeros((*data.shape[:-1], 4), dtype=np.float32)
 
-        ## Fill in the array
+        # Fill in the array
         if n_mom == 4:
             self.mom = data[..., :4]
         elif n_mom == 3:
@@ -66,7 +66,7 @@ class Mom4Vec:
                 self.mom[..., 2:3] = data[..., 1:2]
                 self.set_massless_energy()
 
-        ## The leftover tensor which holds the rest of the variables
+        # The leftover tensor which holds the rest of the variables
         if oth is None:
             self.oth = data[..., n_mom:]
         else:
@@ -238,11 +238,11 @@ def change_from_ptetaphiE(
         new_values, new_names
     """
 
-    ## Allow a string to be given which can be seperated into a list
+    # Allow a string to be given which can be seperated into a list
     old_names = old_cords.split(",") if isinstance(old_cords, str) else old_cords
     new_names = new_cords.split(",") if isinstance(new_cords, str) else new_cords
 
-    ## List of supported new names
+    # List of supported new names
     for new_nm in new_names:
         if new_nm not in [
             "pt",
@@ -262,19 +262,19 @@ def change_from_ptetaphiE(
     # Calculate the number of kinematic features in the final dimension
     n_dim = n_dim or min(4, data.shape[-1])
 
-    ## Create the slices
+    # Create the slices
     pt = data[..., 0:1]
     eta = data[..., 1:2] if n_dim > 2 else empty_0dim_like(data)
     phi = data[..., 2:3] if n_dim > 2 else data[..., 1:2]
     eng = data[..., 3:4] if n_dim > 3 else empty_0dim_like(data)
     oth = data[..., n_dim:]
 
-    ## If energy is empty then we might try use pt and eta
+    # If energy is empty then we might try use pt and eta
     if eng.shape[-1] == 0 and eta.shape[-1] > 0:
         eng = pt * np.cosh(eta)
 
-    ## A dictionary for calculating the supported new variables
-    ## Using lambda functions like this prevents execution every time
+    # A dictionary for calculating the supported new variables
+    # Using lambda functions like this prevents execution every time
     new_coord_fns = {
         "pt": lambda: pt,
         "log_pt": lambda: np.log(pt),
@@ -290,11 +290,11 @@ def change_from_ptetaphiE(
         "oth": lambda: oth,
     }
 
-    ## Create a dictionary of the requested coordinates then trim non empty values
+    # Create a dictionary of the requested coordinates then trim non empty values
     new_coords = {key: new_coord_fns[key]() for key in new_names}
     new_coords = {key: val for key, val in new_coords.items() if val.shape[-1] != 0}
 
-    ## Return the combined tensors and the collection of new names (with unchanged)
+    # Return the combined tensors and the collection of new names (with unchanged)
     new_vals = np.concatenate(list(new_coords.values()) + [oth], axis=-1)
     new_names = list(new_coords.keys())
     new_names += old_names[n_dim:]
@@ -313,26 +313,26 @@ def nu_sol_comps(
 ) -> np.ndarray:
     """Calculate the components of the quadratic solution for neutrino pseudorapidity"""
 
-    ## Constants NuRegData is in GeV!
+    # Constants NuRegData is in GeV!
     w_mass = 80379 * 1e-3
     e_mass = 0.511 * 1e-3
     mu_mass = 105.658 * 1e-3
 
-    ## Create an array of the masses using lepton ID
+    # Create an array of the masses using lepton ID
     l_mass = np.where(lept_ismu != 0, mu_mass, e_mass)
 
-    ## Calculate all components in the quadratic equation
+    # Calculate all components in the quadratic equation
     nu_ptsq = nu_px**2 + nu_py**2
     alpha = w_mass**2 - l_mass**2 + 2 * (lept_px * nu_px + lept_py * nu_py)
     a = lept_pz**2 - lept_e**2
     b = alpha * lept_pz
-    ## c = alpha**2 / 4 - lept_e**2 * nu_ptsq ## Using delta instead (quicker)
+    # c = alpha**2 / 4 - lept_e**2 * nu_ptsq # Using delta instead (quicker)
     delta = lept_e**2 * (alpha**2 + 4 * a * nu_ptsq)
 
     comp_1 = -b / (2 * a)
     comp_2 = delta / (4 * a**2)
 
-    ## Take the sign preserving sqrt of comp_2 due to scale
+    # Take the sign preserving sqrt of comp_2 due to scale
     comp_2 = np.sign(comp_2) * np.sqrt(np.abs(comp_2))
     return comp_1, comp_2
 
@@ -354,14 +354,14 @@ def combine_comps(
         return_both: Return both solutions
     """
 
-    ## comp_2 is already rooted, so the real component is taken to be 0 if negative
+    # comp_2 is already rooted, so the real component is taken to be 0 if negative
     comp_2_real = np.where(comp_2 > 0, comp_2, np.zeros_like(comp_2))
 
-    ## Get the two solutions
+    # Get the two solutions
     sol_1 = comp_1 + comp_2_real
     sol_2 = comp_1 - comp_2_real
 
-    ## If both solutions are requested
+    # If both solutions are requested
     if return_both:
         if return_eta:
             return (
@@ -370,10 +370,10 @@ def combine_comps(
             )
         return sol_1, sol_2
 
-    ## Take the smallest solution based on magnitude
+    # Take the smallest solution based on magnitude
     sol = np.where(np.abs(sol_1) < np.abs(sol_2), sol_1, sol_2)
 
-    ## Return correct variable
+    # Return correct variable
     if return_eta:
         return np.arctanh(sol / np.sqrt(sol**2 + nu_pt**2 + 1e-8))
     else:

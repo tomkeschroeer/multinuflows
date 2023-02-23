@@ -102,7 +102,7 @@ class NeutrinoFlow(pl.LightningModule):
         # Combine all inputs and pass through the embedding network
         ctxt = self.embed_net(T.cat([misc, met, lep, jet], dim=-1))
 
-        ## Return the context and the neutrino target
+        # Return the context and the neutrino target
         return ctxt, nu
 
     def forward(self, sample: tuple) -> T.Tensor:
@@ -226,10 +226,10 @@ class NeutrinoFlow(pl.LightningModule):
 #     - includes passing the jets through the deep set
 #     """
 
-#     ## Unpack the sample
+#     # Unpack the sample
 #     met, lep, misc, jets, neut = sample
 
-#     ## Pass the data through a conditional deep set
+#     # Pass the data through a conditional deep set
 #     jets = self.jet_ds(
 #         tensor=jets,
 #         mask=jets[..., 0] != -T.inf,
@@ -237,10 +237,10 @@ class NeutrinoFlow(pl.LightningModule):
 #     )
 #     ctxt = T.cat([met, lep, misc, jets], dim=-1)
 
-#     ## Pass through the embedding network
+#     # Pass through the embedding network
 #     ctxt = self.embd_net(ctxt)
 
-#     ## Return the context AND the target
+#     # Return the context AND the target
 #     return ctxt, neut
 
 # def forward(self, sample: tuple):
@@ -289,7 +289,7 @@ class NeutrinoFlow(pl.LightningModule):
 #     if wandb.run is None:
 #         return
 
-#     ## Log the distribution of weights in the first linear or bayesian linear
+#     # Log the distribution of weights in the first linear or bayesian linear
 #     for b in base_modules(self):
 #         if isinstance(b, (nn.Linear, BayesianLinear)):
 #             wandb.log(

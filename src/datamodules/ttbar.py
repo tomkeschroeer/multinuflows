@@ -155,7 +155,7 @@ class NuRegData(Dataset):
 
             scalers[key] = get_scaler(self.scaler_nm)
 
-            ## Jet data must be masked
+            # Jet data must be masked
             if key == "jets":
                 scalers[key].fit(data[self.jet_mask])  # Jet data is masked
             else:
@@ -178,15 +178,15 @@ class NuRegData(Dataset):
         for key, data in self.data.items():
             if key == "jets":
                 self.data[key][self.jet_mask] = T.from_numpy(
-                    scalers[key].transform(data[self.jet_mask])  ## mask the jets
+                    scalers[key].transform(data[self.jet_mask])  # mask the jets
                 ).float()
             else:
                 self.data[key] = T.from_numpy(scalers[key].transform(data)).float()
 
-        ## Make sure that jet data still adheres to the mask after transform
+        # Make sure that jet data still adheres to the mask after transform
         self.data["jets"][~self.jet_mask] = 0
 
-        ## Change the processed state and change the names of the columns
+        # Change the processed state and change the names of the columns
         self.is_processed = True
         for key, names in self.variables.items():
             self.variables[key] = [nm + "_prcd" for nm in names]
