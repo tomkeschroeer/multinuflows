@@ -8,8 +8,6 @@ from functools import partialmethod
 from pathlib import Path
 
 import hydra
-import torch as T
-import yaml
 from omegaconf import OmegaConf
 from pytorch_lightning import Trainer
 from tqdm import tqdm
@@ -20,7 +18,6 @@ tqdm.__init__ = partialmethod(tqdm.__init__, disable=True)
 
 
 def get_args() -> argparse.Namespace:
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -59,7 +56,6 @@ def find_best_checkpoint(model_path: str) -> str:
 
 
 def main() -> None:
-
     # Load the network checkpoint
     args = get_args()
 

@@ -1,26 +1,19 @@
-from pathlib import Path
-import matplotlib.pyplot as plt
 from functools import partial
 from typing import Mapping
-import wandb
-import torch as T
-import numpy as np
-import PIL.Image
-import h5py
 
 import pytorch_lightning as pl
-from nflows import flows, distributions
+import torch as T
+import wandb
+from nflows import distributions, flows
 
 from mattstools.mattstools.bayesian import contains_bayesian_layers, prior_loss
-from mattstools.mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
 from mattstools.mattstools.flows.transforms import stacked_norm_flow
-from mattstools.mattstools.torch_utils import get_sched, to_np
+from mattstools.mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
+from mattstools.mattstools.torch_utils import get_sched
 
-from src.models.utils import rot_scal_matrix
-from src.physics import Mom4Vec
 
 class NeutrinoFlow(pl.LightningModule):
-    """A conditional flow for neutrino momentum estimation"""
+    """A conditional flow for neutrino momentum estimation."""
 
     def __init__(
         self,
@@ -85,9 +78,8 @@ class NeutrinoFlow(pl.LightningModule):
         # Check to see if the network has any bayesian layers
         self.do_bayesian = contains_bayesian_layers(self)
 
-
     def on_fit_start(self, *_args) -> None:
-        """Function to run at the start of training"""
+        """Function to run at the start of training."""
 
         # Define the metrics for wandb (otherwise the min wont be stored!)
         if wandb.run is not None:
@@ -99,7 +91,8 @@ class NeutrinoFlow(pl.LightningModule):
             wandb.define_metric("valid/total_loss", summary="min")
 
     def _get_flow_tensors(self, sample: tuple) -> tuple:
-        """Combines the sample unpacking with the FF components of the network
+        """Combines the sample unpacking with the FF components of the network.
+
         - This is a common step needed for generation, inference, loss calculation etc
         """
 
@@ -135,9 +128,9 @@ class NeutrinoFlow(pl.LightningModule):
         return ctxt, nu
 
     def _shared_step(self, sample: tuple) -> T.Tensor:
-        """Combination of the get_flow_tensors and log_prob methods to allow the
-        forward hooks used by other packages to be activated during training
-        """
+        """Combination of the get_flow_tensors and log_prob methods to allow
+        the forward hooks used by other packages to be activated during
+        training."""
         ctxt, neut = self._get_flow_tensors(sample)
         log_lik = -self.flow.log_prob(neut, context=ctxt).mean()
         prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
@@ -160,31 +153,33 @@ class NeutrinoFlow(pl.LightningModule):
         return total_loss
 
     def generate(self, batch: tuple, n_points: int = 1) -> T.Tensor:
-        """Generate points in the X space by sampling from the latent"""
+        """Generate points in the X space by sampling from the latent."""
         ctxt, _ = self._get_flow_tensors(batch)
         generated = self.flow.sample(n_points, context=ctxt).squeeze()
         generated = self.nu_normaliser.reverse(generated)
         return generated
 
     def sample_and_log_prob(self, batch: tuple, n_points: int = 100) -> tuple:
-        """Generate many points per sample and return all with their log likelihoods"""
+        """Generate many points per sample and return all with their log
+        likelihoods."""
         ctxt, _ = self._get_flow_tensors(batch)
         return self.flow.sample_and_log_prob(n_points, ctxt)
 
     def get_mode(self, sample, n_points=100) -> T.Tensor:
-        """Generate points, then select the one with the most likely value in the
-        reconstruction space
-        """
+        """Generate points, then select the one with the most likely value in
+        the reconstruction space."""
         gen, log_like = self.sample_and_log_prob(sample, n_points=n_points)
         return gen[T.arange(len(gen)), log_like.argmax(dim=-1)]
 
     def get_latents(self, sample) -> T.Tensor:
-        """Get the latent space embeddings given neutrino and context information"""
+        """Get the latent space embeddings given neutrino and context
+        information."""
         ctxt, neut = self._get_flow_tensors(sample)
         return self.flow.transform_to_noise(neut, context=ctxt)
 
     def configure_optimizers(self) -> dict:
-        """Configure the optimisers and learning rate sheduler for this model"""
+        """Configure the optimisers and learning rate sheduler for this
+        model."""
 
         # Finish initialising the partialy created methods
         opt = self.hparams.optimizer(params=self.parameters())
@@ -204,8 +199,9 @@ class NeutrinoFlow(pl.LightningModule):
         }
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> None:
-        """Single prediction step which generates a batch of samples"""
+        """Single prediction step which generates a batch of samples."""
         return self.generate(batch)
+
 
 # class GraphNeutrinoFlow(pl.LightningModule):
 #     """A conditional flow for neutrino momentum estimation

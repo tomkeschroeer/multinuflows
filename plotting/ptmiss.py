@@ -1,21 +1,21 @@
-"""Make some plots to test the ptmiss evaluation"""
+"""Make some plots to test the ptmiss evaluation."""
 
 import pyrootutils
 
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
-import hydra
 import logging
+
+import hydra
 import numpy as np
 from omegaconf import DictConfig
 
-from mattstools.hydra_utils import print_config
 from mattstools.plotting import plot_corr_heatmaps, plot_multi_hists
 
 log = logging.getLogger(__name__)
 
+
 @hydra.main(version_base=None, config_path=root / "configs", config_name="train.yaml")
 def main(cfg: DictConfig) -> None:
-
     # Load the datamodule using the same config
     log.info("Instantiating the data module")
     datamodule = hydra.utils.instantiate(cfg.datamodule)
@@ -40,9 +40,8 @@ def main(cfg: DictConfig) -> None:
         [true_met, data.met],
         ["Truth", "Reconstructed"],
         [r"$p_x^{mis}$", r"$p_y^{mis}$"],
-        path=f"plots/met_marginals",
+        path="plots/met_marginals",
     )
-
 
 
 if __name__ == "__main__":
