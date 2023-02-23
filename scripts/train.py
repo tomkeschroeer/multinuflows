@@ -34,7 +34,7 @@ def main(cfg: DictConfig) -> None:
     datamodule = hydra.utils.instantiate(cfg.datamodule)
 
     log.info("Instantiating the model")
-    model = hydra.utils.instantiate(cfg.model, data_example=datamodule.get_example())
+    model = hydra.utils.instantiate(cfg.model, data_dims=datamodule.get_dims())
     log.info(model)
 
     log.info("Instantiating all callbacks")

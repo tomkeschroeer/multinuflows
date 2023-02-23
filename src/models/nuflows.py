@@ -11,10 +11,10 @@ import h5py
 import pytorch_lightning as pl
 from nflows import flows, distributions
 
-from mattstools.bayesian import contains_bayesian_layers, prior_loss
-from mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
-from mattstools.flows.transforms import stacked_norm_flow
-from mattstools.torch_utils import get_sched, to_np
+from mattstools.mattstools.bayesian import contains_bayesian_layers, prior_loss
+from mattstools.mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
+from mattstools.mattstools.flows.transforms import stacked_norm_flow
+from mattstools.mattstools.torch_utils import get_sched, to_np
 
 from src.models.utils import rot_scal_matrix
 from src.physics import Mom4Vec
@@ -43,10 +43,10 @@ class NeutrinoFlow(pl.LightningModule):
             prior_weight: Weight for the bayesian loss term
             sched_conf: Config for the scheduler
             optimizer: Partially initialised optimizer
+            prior_weight: Weight for the bayesian prior, only if bayesian
         """
         super().__init__()
-        self.save_hyperparameters()
-        self.prior_weight = prior_weight
+        self.save_hyperparameters(logger=False)
 
         # Split the input dimension into its component parts
         self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = dims
@@ -55,7 +55,7 @@ class NeutrinoFlow(pl.LightningModule):
         self.misc_normaliser = IterativeNormLayer(self.misc_dim)
         self.met_normaliser = IterativeNormLayer(self.met_dim)
         self.lep_normaliser = IterativeNormLayer(self.lep_dim)
-        self.jet_normaliser = IterativeNormLayer(self.jet_dim, extra_dims=0)
+        self.jet_normaliser = IterativeNormLayer(self.jet_dim)
         self.nu_normaliser = IterativeNormLayer(self.nu_dim)
 
         # Initialise the deep set
@@ -84,8 +84,19 @@ class NeutrinoFlow(pl.LightningModule):
 
         # Check to see if the network has any bayesian layers
         self.do_bayesian = contains_bayesian_layers(self)
-        self.export_dir = "."  # The directory to save the generated samples
 
+
+    def on_fit_start(self, *_args) -> None:
+        """Function to run at the start of training"""
+
+        # Define the metrics for wandb (otherwise the min wont be stored!)
+        if wandb.run is not None:
+            wandb.define_metric("train/nll", summary="min")
+            wandb.define_metric("train/prior", summary="min")
+            wandb.define_metric("train/total_loss", summary="min")
+            wandb.define_metric("valid/nll", summary="min")
+            wandb.define_metric("valid/prior", summary="min")
+            wandb.define_metric("valid/total_loss", summary="min")
 
     def _get_flow_tensors(self, sample: tuple) -> tuple:
         """Combines the sample unpacking with the FF components of the network
@@ -123,103 +134,30 @@ class NeutrinoFlow(pl.LightningModule):
         # Return the context and the neutrino target
         return ctxt, nu
 
-    def on_fit_start(self, *_args) -> None:
-        """Function to run at the start of training"""
-
-        # Define the metrics for wandb (otherwise the min wont be stored!)
-        if wandb.run is not None:
-            wandb.define_metric("train/nll")
-            wandb.define_metric("train/prior")
-            wandb.define_metric("train/loss")
-            wandb.define_metric("valid/nll")
-            wandb.define_metric("valid/prior")
-            wandb.define_metric("valid/loss")
-
     def _shared_step(self, sample: tuple) -> T.Tensor:
         """Combination of the get_flow_tensors and log_prob methods to allow the
         forward hooks used by other packages to be activated during training
         """
         ctxt, neut = self._get_flow_tensors(sample)
-        log_lik = -self.flow.log_prob(neut, context=ctxt)
-        return log_lik
+        log_lik = -self.flow.log_prob(neut, context=ctxt).mean()
+        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
+        total_loss = log_lik + self.hparams.prior_weight * prior
+        return log_lik, prior, total_loss
 
     def training_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
-        log_lik = self._shared_step(batch).mean()
-        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
-        loss = log_lik + self.prior_weight * prior
+        log_lik, prior, total_loss = self._shared_step(batch)
         self.log("train/nll", log_lik)
         self.log("train/prior", prior)
-        self.log("train/loss", loss)
-        return loss
+        self.log("train/total_loss", total_loss)
+        return total_loss
 
     def validation_step(self, batch: tuple, batch_idx: int) -> T.Tensor:
-        log_lik = self._shared_step(batch).mean()
-        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
-        loss = log_lik + self.prior_weight * prior
+        log_lik, prior, total_loss = self._shared_step(batch)
         self.log("valid/nll", log_lik)
         self.log("valid/prior", prior)
-        self.log("valid/loss", loss)
+        self.log("valid/total_loss", total_loss)
 
-        # Make and sync plots using the first batch of the validation set
-        if batch_idx == 0:
-            self._make_plots(batch)
-
-        return loss
-
-    def _make_plots(self, batch: tuple) -> None:
-        """Plot the transverse estimates of the neutrino"""
-
-        path = Path("transverse_plots")
-        path.mkdir(exist_ok=True)
-
-        if wandb.run is not None:
-            gen_table = wandb.Table(columns=["idx", "plot"])
-
-        # Get the estimates for only the first 10 samples
-        estimated = to_np(self.generate(batch[:10], n_points = 512))
-
-        for i in range(10):
-
-            # load the neutrino and met from the batch
-            est_nu = estimated[i].reshape(-1, 2, 3)[..., :2]
-            nu = to_np(batch[-1][i]).reshape(2, 3)[..., :2]
-            met = to_np(batch[1][i])
-            true_met = np.sum(nu, axis=0)
-
-            # Get the rotation vector from the true_met
-            matrix = rot_scal_matrix(true_met)
-
-            # Apply the rotations to the inputs
-            nu0 = np.matmul(nu[0], matrix)
-            nu1 = np.matmul(nu[1], matrix) + nu0
-            met = np.matmul(met, matrix)
-            true_met = np.matmul(true_met, matrix)
-
-            # Plot the data
-            fig, ax = plt.subplots(1, 1)
-            for j in range(len(est_nu)):
-                est_nu0 = np.matmul(est_nu[j][0], matrix)
-                est_nu1 = np.matmul(est_nu[j][1], matrix) + est_nu0
-                ax.plot([0, est_nu0[0]], [0, est_nu0[1]], "g-", alpha=0.1)
-                ax.plot([est_nu0[0], est_nu1[0]], [est_nu0[1], est_nu1[1]], "r-", alpha=0.1)
-            ax.plot([0, 1], [0, 0], "k-")
-            ax.plot([0, met[0]], [0, met[1]], "b-")
-            ax.plot([0, nu0[0]], [0, nu0[1]], "g-")
-            ax.plot([nu0[0], nu1[0]], [nu0[1], nu1[1]], "r-")
-            ax.add_patch(plt.Circle((0, 0), 0.1, color="k"))
-
-            # Set the
-            ax.set_aspect("equal")
-            fig.savefig((path / str(i)).with_suffix(".png"))
-            if wandb.run is not None:
-                img = PIL.Image.frombytes(
-                    "RGB", fig.canvas.get_width_height(), fig.canvas.tostring_rgb()
-                )
-                gen_table.add_data(i, wandb.Image(img))
-            plt.close(fig)
-
-        if wandb.run is not None:
-            wandb.run.log({"generated": gen_table}, commit=False)
+        return total_loss
 
     def generate(self, batch: tuple, n_points: int = 1) -> T.Tensor:
         """Generate points in the X space by sampling from the latent"""
@@ -265,65 +203,9 @@ class NeutrinoFlow(pl.LightningModule):
             "lr_scheduler": {"scheduler": sched, **self.hparams.sched_conf.lightning},
         }
 
-    def test_step(self, batch: tuple, _batch_idx: int) -> None:
-        """Single test step which generates a batch of samples"""
-        return to_np(self.generate(batch))
-
-    def test_epoch_end(self, test_outputs: list) -> None:
-        """Saves the outputs from the test_step to an hdf file"""
-        file_name = Path(self.export_dir, f"output.h5")
-        outputs = np.vstack(test_outputs)
-
-        tru_nu1 = Mom4Vec(dset.nu[..., 0:3], n_mom=3)
-        tru_nu2 = Mom4Vec(dset.nu[..., 3:6], n_mom=3)
-
-        nu1 = Mom4Vec(outputs[..., 0:3], n_mom=3)
-        nu2 = Mom4Vec(outputs[..., 3:6], n_mom=3)
-
-        dset = self.trainer.datamodule.train_set.dataset
-        lep1 = Mom4Vec(dset.lep[..., 0:3], n_mom=3)
-        lep2 = Mom4Vec(dset.lep[..., 6:9], n_mom=3)
-
-        w1_mass = (nu1 + lep2).mass
-        w2_mass = (nu2 + lep1).mass
-        tru_w1_mass = (tru_nu1 + lep2).mass
-        tru_w2_mass = (tru_nu2 + lep1).mass
-
-        from mattstools.plotting import plot_multi_hists, plot_corr_heatmaps
-        plot_multi_hists(
-            [tru_w1_mass, tru_w2_mass, w1_mass, w2_mass],
-            [r"True $W_1$", r"True $W_2$", r"Flow $W_1$", r"Flow $W_2$"],
-            [r"$W$ mass [GeV]"],
-            path="here.png",
-            bins = np.linspace(40, 120, 100)
-        )
-        plot_multi_hists(
-            [tru_nu1.energy, tru_nu2.energy, nu1.energy, nu2.energy],
-            [r"True $\nu$", r"True $\bar \nu$", r"Flow $\nu$", r"Flow $\bar \nu$"],
-            [r"$\nu$ Energy [GeV]"],
-            path="here2.png",
-            bins = np.linspace(0, 500, 100),
-            ylim=[0, 5000]
-        )
-        plot_corr_heatmaps(
-            np.squeeze(tru_nu1.energy),
-            np.squeeze(nu1.energy),
-            bins = np.linspace(0, 400, 30),
-            xlabel = r"True $\nu$ Energy",
-            ylabel = r"Flow $\nu$ Energy",
-            path="here3.png",
-        )
-        plot_corr_heatmaps(
-            np.squeeze(tru_nu2.energy),
-            np.squeeze(nu2.energy),
-            bins = np.linspace(0, 400, 30),
-            xlabel = r"True $\bar \nu$ Energy",
-            ylabel = r"Flow $\bar \nu$ Energy",
-            path="here4.png",
-        )
-
-        with h5py.File(file_name, mode="w") as file:
-            file.create_dataset("generated", data=np.vstack(test_outputs))
+    def predict_step(self, batch: tuple, _batch_idx: int) -> None:
+        """Single prediction step which generates a batch of samples"""
+        return self.generate(batch)
 
 # class GraphNeutrinoFlow(pl.LightningModule):
 #     """A conditional flow for neutrino momentum estimation
