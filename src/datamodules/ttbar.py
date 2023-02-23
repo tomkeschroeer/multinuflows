@@ -2,28 +2,25 @@ import pyrootutils
 
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
 
+import logging
 from copy import deepcopy
 from pathlib import Path
-from typing import Iterable, Optional, Tuple, Mapping, Union
-from joblib import dump
-import h5py
-import numpy.lib.recfunctions as rf
+from typing import Iterable, Mapping, Optional
 
+import h5py
 import torch as T
+from joblib import dump
 from torch.utils.data import Dataset
 
-from mattstools.plotting import plot_multi_hists
-from mattstools.utils import get_scaler
-
+from mattstools.mattstools.plotting import plot_multi_hists
+from mattstools.mattstools.utils import get_scaler
 from src.datamodules.physics import change_cords
-
-import logging
 
 log = logging.getLogger(__name__)
 
 
 class NuRegData(Dataset):
-    """Dataset class for neutrino regression with ttbar events"""
+    """Dataset class for neutrino regression with ttbar events."""
 
     def __init__(
         self,
@@ -128,8 +125,7 @@ class NuRegData(Dataset):
 
     def plot_variables(self, path: str) -> None:
         """Plot some histograms showing the input, context, and target
-        distributions
-        """
+        distributions."""
 
         # Ensure the path exists
         save_dir = Path(path)
@@ -150,7 +146,8 @@ class NuRegData(Dataset):
             )
 
     def save_preprocess_info(self, path: str) -> dict:
-        """Return and save a dict of sklearn scalers which can preprocess the data"""
+        """Return and save a dict of sklearn scalers which can preprocess the
+        data."""
         log.info("Calculating and saving preprocessing scalers")
 
         scalers = {}
@@ -170,7 +167,8 @@ class NuRegData(Dataset):
         return scalers
 
     def apply_preprocess(self, scalers: dict) -> None:
-        """Apply the pre-processing steps to the stored data
+        """Apply the pre-processing steps to the stored data.
+
          - Will break if the required named scalers are not present in the dictionary
 
         args:
@@ -200,7 +198,8 @@ class NuRegData(Dataset):
         return [data[idx] for _, data in self.data.items()]
 
     def get_dim(self):
-        """Return the dimensions of the sample returned by the getitem functon"""
+        """Return the dimensions of the sample returned by the getitem
+        functon."""
         return [s.shape[-1] for s in self[0]]
 
 

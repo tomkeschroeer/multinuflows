@@ -6,7 +6,7 @@ from typing import Any, Tuple, Union
 import numpy as np
 import torch as T
 
-from mattstools.torch_utils import empty_0dim_like
+from mattstools.mattstools.torch_utils import empty_0dim_like
 
 
 class Mom4Vec:
