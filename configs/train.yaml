@@ -1,5 +1,8 @@
+# @package _global_
+
 # Order indicates overwriting
 defaults:
+  - _self_
   - trainer: default.yaml
   - model: default.yaml
   - datamodule: default.yaml
@@ -7,7 +10,7 @@ defaults:
   - hydra: default.yaml
   - paths: default.yaml
   - callbacks: default.yaml
-  - _self_
+  - experiment: null
 
 seed: 12345 # For reproducibility
 project_name: nu_flows # Determines output directory path and wandb project

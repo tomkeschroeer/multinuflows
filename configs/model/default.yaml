@@ -1,43 +1,45 @@
 _target_: src.models.nuflows.NeutrinoFlow
 
+prior_weight: 1.0e-5
+
 embed_conf:
   outp_dim: 32
-  hddn_dim: 64
-  num_blocks: 1
+  hddn_dim: 128
+  num_blocks: 2
   nrm: layer
   do_bayesian: False
 
 deepset_conf:
   pool_type: attn
   attn_type: sum
-  outp_dim: 8
+  outp_dim: 16
   feat_net_kwargs:
     outp_dim: 16
     num_blocks: 2
     hddn_dim: 128
     nrm: layer
-    do_bayesian: ${...embed_conf.do_bayesian}
+    do_bayesian: ${model.embed_conf.do_bayesian}
   attn_net_kwargs:
-    outp_dim: 1
+    outp_dim: 2
     num_blocks: 1
-    hddn_dim: 64
+    hddn_dim: 128
     nrm: layer
-    do_bayesian: ${...embed_conf.do_bayesian}
+    do_bayesian: ${model.embed_conf.do_bayesian}
   post_net_kwargs:
     num_blocks: 1
-    hddn_dim: 64
+    hddn_dim: 128
     nrm: layer
-    do_bayesian: ${...embed_conf.do_bayesian}
+    do_bayesian: ${model.embed_conf.do_bayesian}
 
 flow_conf:
-  nstacks: 8
+  nstacks: 6
   param_func: cplng
   invrt_func: rqs
   net_kwargs:
     num_blocks: 2
     hddn_dim: 128
     nrm: layer
-    do_bayesian: ${...embed_conf.do_bayesian}
+    do_bayesian: ${model.embed_conf.do_bayesian}
   rqs_kwargs:
     num_bins: 10
     tail_bound: 4
@@ -47,16 +49,17 @@ flow_conf:
 
 # Full configuration for the model optimizer
 optimizer:
-  _target_: torch.optim.Adam
+  _target_: torch.optim.AdamW
   _partial_: true
   lr: 1.0e-3
+  weight_decay: 1.0e-4
 
 # Config dicts to pass to mattstools and pytorch lightning
 sched_conf:
   mattstools:
     name: warmup
-    num_steps: 1024
+    num_steps: 10_000
   lightning:
-    monitor: valid/loss
+    monitor: valid/total_loss
     interval: step
     frequency: 1
