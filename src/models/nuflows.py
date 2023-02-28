@@ -1,6 +1,7 @@
 from functools import partial
 from typing import Mapping
 
+import numpy as np
 import pytorch_lightning as pl
 import torch as T
 import wandb
@@ -18,7 +19,7 @@ class NeutrinoFlow(pl.LightningModule):
     def __init__(
         self,
         *,
-        dims: list,
+        data_dims: list,
         embed_conf: Mapping,
         deepset_conf: Mapping,
         flow_conf: Mapping,
@@ -28,7 +29,7 @@ class NeutrinoFlow(pl.LightningModule):
     ) -> None:
         """
         Args:
-            dim: List of the dimensions of the data used in the flow
+            dim: List of the dimensions of the data used in this model
                 [misc, met, leptons, jets, nu]
             embed_conf: Context embedding network configuraion.
             deepset_conf: DeepSet configuraion.
@@ -42,19 +43,33 @@ class NeutrinoFlow(pl.LightningModule):
         self.save_hyperparameters(logger=False)
 
         # Split the input dimension into its component parts
-        self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = dims
+        self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = data_dims
+
+        # The misc and met dimensions need to be converted to intergers
+        self.misc_dim = self.misc_dim[0]
+        self.met_dim = self.met_dim[0]
+
+        # The number of leptons, jets and neutrinos used in this model
+        self.n_nu = self.nu_dim[0]
+        self.n_lep = self.lep_dim[0]
+        self.n_jets = self.jet_dim[0]
+
+        # The dimensions of the flattened tensors for leps and nus
+        # This is needed as the flow package requires them to be a specific type
+        self.nu_flat_dim = int(np.prod(self.nu_dim))
+        self.lep_flat_dim = int(np.prod(self.lep_dim))
 
         # Initialise the individual normalisation layers
         self.misc_normaliser = IterativeNormLayer(self.misc_dim)
         self.met_normaliser = IterativeNormLayer(self.met_dim)
-        self.lep_normaliser = IterativeNormLayer(self.lep_dim)
-        self.jet_normaliser = IterativeNormLayer(self.jet_dim)
-        self.nu_normaliser = IterativeNormLayer(self.nu_dim)
+        self.lep_normaliser = IterativeNormLayer(self.lep_dim, extra_dims=0)
+        self.jet_normaliser = IterativeNormLayer(self.jet_dim[-1])  # Will be masked
+        self.nu_normaliser = IterativeNormLayer(self.nu_dim, extra_dims=0)
 
         # Initialise the deep set
         self.jet_deepset = DeepSet(
-            inpt_dim=self.jet_dim,
-            ctxt_dim=self.misc_dim + self.met_dim + self.lep_dim,
+            inpt_dim=self.jet_dim[-1],
+            ctxt_dim=self.misc_dim + self.met_dim + self.lep_flat_dim,
             **deepset_conf,
         )
 
@@ -62,7 +77,7 @@ class NeutrinoFlow(pl.LightningModule):
         self.embed_net = DenseNetwork(
             inpt_dim=self.misc_dim
             + self.met_dim
-            + self.lep_dim
+            + np.prod(self.lep_dim)
             + self.jet_deepset.outp_dim,
             **embed_conf,
         )
@@ -70,9 +85,9 @@ class NeutrinoFlow(pl.LightningModule):
         # Save the flow: a combination of the inn and a gaussian
         self.flow = flows.Flow(
             stacked_norm_flow(
-                xz_dim=self.nu_dim, ctxt_dim=self.embed_net.outp_dim, **flow_conf
+                xz_dim=self.nu_flat_dim, ctxt_dim=self.embed_net.outp_dim, **flow_conf
             ),
-            distributions.StandardNormal([self.nu_dim]),
+            distributions.StandardNormal([np.prod(self.nu_dim)]),
         )
 
         # Check to see if the network has any bayesian layers

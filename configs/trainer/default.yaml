@@ -8,8 +8,6 @@ devices: 1
 precision: 32
 check_val_every_n_epoch: 1
 gradient_clip_val: 10
-# limit_train_batches: 50
-# limit_val_batches: 10
 
 # Interpolated
 default_root_dir: ${paths.output_dir}
