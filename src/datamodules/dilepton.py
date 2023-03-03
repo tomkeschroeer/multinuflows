@@ -1,6 +1,7 @@
+from copy import deepcopy
 import logging
 from pathlib import Path
-from typing import Mapping, Union
+from typing import Mapping, Optional, Union
 
 import h5py
 import numpy as np
@@ -23,6 +24,7 @@ class DileptonData(Dataset):
         *,
         file_list: list,
         data_dir: str,
+        n_per_file: Optional[int] = None,
         met_kins: Union[str, list] = "px,py",
         lep_kins: Union[str, list] = "px,py,pz,log_energy",
         jet_kins: Union[str, list] = "px,py,pz,log_energy",
@@ -32,6 +34,7 @@ class DileptonData(Dataset):
         Args:
             file_list: List of datasets to load
             data_dir: The location of the datafiles
+            n_per_file: Maximum number of events to load from each file
             met_kins: The vars to use for the lepton kinematics
             lep_kins: The vars to use for the lepton kinematics
             jet_kins: The vars to use for the jet kinematics
@@ -55,14 +58,14 @@ class DileptonData(Dataset):
             self.file_list.append(file)
 
         # All data loaded from the files will be stored in these tensors
-        log.info("loading data from hdf files...")
+        log.info(f"loading {n_per_file} events from each files...")
         self.misc = []
         self.met = []
         self.lep = []
         self.jet = []
         self.nu = []
         for file in self.file_list:
-            log.debug(file)
+            log.info(file.name)
             with h5py.File(file, "r") as f:
                 table = f["delphes"]
                 self.misc.append(
@@ -112,6 +115,8 @@ class DileptonData(Dataset):
 
         # Ensure zero padding of the jets post transformation
         self.jet[~self.jet_mask] = 0
+
+        ## WE DONT FLATTENT THE LEP OR NU AS WE NEED THE SHAPE IF WE ARE TO USE GRAPHS
 
     def plot_variables(self, path: str = "plots") -> None:
         """Plot some histograms showing the dataset distributions."""
@@ -180,33 +185,39 @@ class DileptonDataModule(pl.LightningDataModule):
         super().__init__()
         self.save_hyperparameters(logger=False)
 
-        # Save the configs used to init the network
-        self.loader_conf = loader_conf
-        self.train_conf = train_conf
-        self.test_conf = test_conf
-
-        # Initialise the train and valid now to infer the dimensions of the samples
-        self.dataset = DileptonData(**train_conf)
-        self.dataset.plot_variables("plots")
-        self.train_set, self.valid_set = train_valid_split(self.dataset, val_frac)
-        self.n_train_samples = len(self.train_set)
-        self.n_valid_samples = len(self.valid_set)
+        # Initialise a mini test set for now to infer the dimensions of the samples
+        mini_conf = deepcopy(test_conf)
+        mini_conf["n_per_file"] = 2
+        self.miniset = DileptonData(**mini_conf)
 
     def setup(self, stage: str) -> None:
-        if stage == "test":
-            self.test_set = DileptonData(**self.test_conf)
+
+        if stage in ["fit", "validate"]:
+            self.dataset = DileptonData(**self.hparams.train_conf)
+            self.dataset.plot_variables("plots")
+            self.train_set, self.valid_set = train_valid_split(
+                self.dataset, self.hparams.val_frac
+            )
+            self.n_train_samples = len(self.train_set)
+            self.n_valid_samples = len(self.valid_set)
+
+        if stage in ["test", "predict"]:
+            self.test_set = DileptonData(**self.hparams.test_conf)
             self.n_test_samples = len(self.test_set)
 
     def get_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
-        return self.train_set.dataset.get_dims()
+        return self.miniset.get_dims()
 
     def train_dataloader(self) -> DataLoader:
-        return DataLoader(self.train_set, **self.loader_conf, shuffle=True)
+        return DataLoader(self.train_set, **self.hparams.loader_conf, shuffle=True)
 
     def val_dataloader(self) -> DataLoader:
-        return DataLoader(self.valid_set, **self.loader_conf, shuffle=False)
+        return DataLoader(self.valid_set, **self.hparams.loader_conf, shuffle=False)
 
     def test_dataloader(self) -> DataLoader:
-        self.loader_conf["drop_last"] = False
-        return DataLoader(self.test_set, **self.loader_conf, shuffle=False)
+        self.hparams.loader_conf["drop_last"] = False
+        return DataLoader(self.test_set, **self.hparams.loader_conf, shuffle=False)
+
+    def predict_dataloader(self) -> DataLoader:
+        return self.test_dataloader()

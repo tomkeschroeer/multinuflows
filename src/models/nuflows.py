@@ -42,6 +42,9 @@ class NeutrinoFlow(pl.LightningModule):
         super().__init__()
         self.save_hyperparameters(logger=False)
 
+        # Track the outputs of the prediction step for exporting the gen neutrinos
+        self.predict_step_outputs = []
+
         # Split the input dimension into its component parts
         self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = data_dims
 
@@ -53,11 +56,9 @@ class NeutrinoFlow(pl.LightningModule):
         self.n_nu = self.nu_dim[0]
         self.n_lep = self.lep_dim[0]
         self.n_jets = self.jet_dim[0]
-
-        # The dimensions of the flattened tensors for leps and nus
-        # This is needed as the flow package requires them to be a specific type
-        self.nu_flat_dim = int(np.prod(self.nu_dim))
-        self.lep_flat_dim = int(np.prod(self.lep_dim))
+        self.nu_features = self.nu_dim[-1]
+        self.lep_features = self.lep_dim[-1]
+        self.jet_features = self.jet_dim[-1]
 
         # Initialise the individual normalisation layers
         self.misc_normaliser = IterativeNormLayer(self.misc_dim)
@@ -69,7 +70,7 @@ class NeutrinoFlow(pl.LightningModule):
         # Initialise the deep set
         self.jet_deepset = DeepSet(
             inpt_dim=self.jet_dim[-1],
-            ctxt_dim=self.misc_dim + self.met_dim + self.lep_flat_dim,
+            ctxt_dim=self.misc_dim + self.met_dim + self.n_lep * self.lep_features,
             **deepset_conf,
         )
 
@@ -77,7 +78,7 @@ class NeutrinoFlow(pl.LightningModule):
         self.embed_net = DenseNetwork(
             inpt_dim=self.misc_dim
             + self.met_dim
-            + np.prod(self.lep_dim)
+            + self.n_lep * self.lep_features
             + self.jet_deepset.outp_dim,
             **embed_conf,
         )
@@ -85,9 +86,11 @@ class NeutrinoFlow(pl.LightningModule):
         # Save the flow: a combination of the inn and a gaussian
         self.flow = flows.Flow(
             stacked_norm_flow(
-                xz_dim=self.nu_flat_dim, ctxt_dim=self.embed_net.outp_dim, **flow_conf
+                xz_dim=(self.n_nu * self.nu_features),
+                ctxt_dim=self.embed_net.outp_dim,
+                **flow_conf,
             ),
-            distributions.StandardNormal([np.prod(self.nu_dim)]),
+            distributions.StandardNormal([self.n_nu * self.nu_features]),
         )
 
         # Check to see if the network has any bayesian layers
@@ -120,6 +123,9 @@ class NeutrinoFlow(pl.LightningModule):
         lep = self.lep_normaliser(lep)
         jet = self.jet_normaliser(jet, jet_mask)
 
+        # Flatten the lep tensor
+        lep = lep.view(len(lep), -1)
+
         # Pass the jet tensor through the deep set
         jet = self.jet_deepset(
             inpt=jet,
@@ -135,9 +141,9 @@ class NeutrinoFlow(pl.LightningModule):
         the forward hooks used by other packages to be activated during
         training."""
         misc, met, lep, jet, nu = sample
-        ctxt, neut = self.get_flow_ctxt(misc, met, lep, jet)
-        nu = self.nu_normaliser(nu)
-        log_lik = self.flow.log_prob(neut, context=ctxt).mean()
+        ctxt = self.get_flow_ctxt(misc, met, lep, jet)
+        nu = self.nu_normaliser(nu).view(len(nu), -1)
+        log_lik = self.flow.log_prob(nu, context=ctxt).mean()
         prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
         total_loss = -log_lik + self.hparams.prior_weight * prior
 
@@ -150,7 +156,7 @@ class NeutrinoFlow(pl.LightningModule):
         self.log("train/total_loss", total_loss)
         return total_loss
 
-    def validation_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
+    def validation_step(self, batch: tuple, batch_idx: int) -> T.Tensor:
         log_lik, prior, total_loss = self._shared_step(batch)
         self.log("valid/log_lik", log_lik)
         self.log("valid/prior", prior)
@@ -159,13 +165,24 @@ class NeutrinoFlow(pl.LightningModule):
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> None:
         """Single prediction step which generates a batch of samples."""
-        return self.sample_and_log_prob(batch)
+        misc, met, lep, jet, _ = batch
+        generated = self.sample_and_log_prob((misc, met, lep, jet))
+        self.predict_step_outputs.append(generated)
 
-    def generate(self, inputs: tuple, n_points: int = 1) -> T.Tensor:
+    def on_predict_epoch_end(self, outputs) -> tuple:
+        super().on_predict_epoch_end()
+        """Combines the outputs from each step and returns a dictionary of tensors
+        for saving into an HDF file"""
+        gen_nu = T.vstack([x[0] for x in self.predict_step_outputs])
+        log_prob = T.vstack([x[1] for x in self.predict_step_outputs])
+        return {"gen_nu": gen_nu, "log_prob": log_prob}
+
+    def generate(self, inputs: tuple, n_points: int = 256) -> T.Tensor:
         """Generate points in the X space by sampling from the latent."""
         ctxt = self.get_flow_ctxt(*inputs)
-        gen_nu = self.flow.sample(n_points, context=ctxt)
-        gen_nu = self.nu_normaliser.reverse(gen_nu.squeeze())
+        gen_nu = self.flow.sample(n_points, ctxt)
+        gen_nu = gen_nu.view(len(gen_nu), n_points, self.n_nu, self.nu_features)
+        gen_nu = self.nu_normaliser.reverse(gen_nu)
         return gen_nu
 
     def sample_and_log_prob(self, inputs: tuple, n_points: int = 256) -> tuple:
@@ -173,21 +190,22 @@ class NeutrinoFlow(pl.LightningModule):
         likelihoods."""
         ctxt = self.get_flow_ctxt(*inputs)
         gen_nu, log_probs = self.flow.sample_and_log_prob(n_points, ctxt)
-        gen_nu = self.nu_normaliser.reverse(gen_nu.squeeze())
+        gen_nu = gen_nu.view(len(gen_nu), n_points, self.n_nu, self.nu_features)
+        gen_nu = self.nu_normaliser.reverse(gen_nu)
         return gen_nu, log_probs
 
     def get_mode(self, inputs: tuple, n_points: int = 256) -> T.Tensor:
         """Generate points, then select the one with the most likely value in
         the reconstruction space."""
-        gen_nu, log_like = self.sample_and_log_prob(inputs, n_points=n_points)
-        return gen_nu[T.arange(len(gen_nu)), log_like.argmax(dim=-1)]
+        gen_nu, log_probs = self.sample_and_log_prob(inputs, n_points=n_points)
+        return gen_nu[T.arange(len(gen_nu)), log_probs.argmax(dim=-1)]
 
-    def get_latents(self, sample: tuple) -> T.Tensor:
+    def get_latents(self, batch: tuple) -> T.Tensor:
         """Get the latent space embeddings given neutrino and context
         information."""
-        misc, met, lep, jet, nu = sample
+        misc, met, lep, jet, nu = batch
         ctxt = self.get_flow_ctxt(misc, met, lep, jet)
-        nu = self.nu_normaliser(nu)
+        nu = self.nu_normaliser(nu).view(len(nu), -1)
         return self.flow.transform_to_noise(nu, context=ctxt)
 
     def configure_optimizers(self) -> dict:

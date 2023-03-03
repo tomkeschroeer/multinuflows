@@ -1,0 +1,17 @@
+
+# Allows hydra to open up in the original folder of the run
+defaults:
+  - hydra: default.yaml
+  - paths: default.yaml
+  - _self_
+
+data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep/
+
+datasets:
+ - events_0_selected.h5
+
+project_name: nu_flows
+network_name: dilepton_test
+batch_size: 512
+
+

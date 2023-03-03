@@ -11,7 +11,7 @@ embed_conf:
 
 deepset_conf:
   pool_type: attn
-  attn_type: sum
+  attn_type: mean
   outp_dim: 16
   feat_net_kwargs:
     outp_dim: 16
@@ -57,8 +57,8 @@ optimizer:
 # Config dicts to pass to mattstools and pytorch lightning
 sched_conf:
   mattstools:
-    name: warmup
-    num_steps: 10_000
+    name: cyclicwithwarmup
+    epochs_per_cycle: 5
   lightning:
     monitor: valid/total_loss
     interval: step
