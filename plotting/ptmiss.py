@@ -9,7 +9,7 @@ import hydra
 import numpy as np
 from omegaconf import DictConfig
 
-from mattstools.plotting import plot_corr_heatmaps, plot_multi_hists
+from mattstools.mattstools.plotting import plot_corr_heatmaps, plot_multi_hists
 
 log = logging.getLogger(__name__)
 

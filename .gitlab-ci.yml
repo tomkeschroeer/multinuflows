@@ -24,6 +24,6 @@ build_latest:
     - "echo"
   variables: # CERN specific tags
     TAG: latest
-    IMAGE_NAME: nuflows-image
+    IMAGE_NAME: nuflows
     TO: '${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/${IMAGE_NAME}:${TAG}'
     DOCKER_FILE: docker/base.Dockerfile

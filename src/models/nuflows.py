@@ -41,9 +41,6 @@ class NeutrinoFlow(pl.LightningModule):
         super().__init__()
         self.save_hyperparameters(logger=False)
 
-        # Track the outputs of the prediction step for exporting the gen neutrinos
-        self.predict_step_outputs = []
-
         # Split the input dimension into its component parts
         self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = data_dims
 
@@ -145,7 +142,6 @@ class NeutrinoFlow(pl.LightningModule):
         log_lik = self.flow.log_prob(nu, context=ctxt).mean()
         prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
         total_loss = -log_lik + self.hparams.prior_weight * prior
-
         return log_lik, prior, total_loss
 
     def training_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
@@ -163,17 +159,9 @@ class NeutrinoFlow(pl.LightningModule):
         return total_loss
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> None:
-        """Single prediction step which generates a batch of samples."""
+        """Single prediction step which add generates samples to the buffer."""
         misc, met, lep, jet, _ = batch
-        generated = self.sample_and_log_prob((misc, met, lep, jet))
-        self.predict_step_outputs.append(generated)
-
-    def on_predict_epoch_end(self, outputs) -> tuple:
-        super().on_predict_epoch_end()
-        """Combines the outputs from each step and returns a dictionary of tensors
-        for saving into an HDF file"""
-        gen_nu = T.vstack([x[0] for x in self.predict_step_outputs])
-        log_prob = T.vstack([x[1] for x in self.predict_step_outputs])
+        gen_nu, log_prob = self.sample_and_log_prob((misc, met, lep, jet))
         return {"gen_nu": gen_nu, "log_prob": log_prob}
 
     def generate(self, inputs: tuple, n_points: int = 256) -> T.Tensor:
