@@ -1,10 +1,16 @@
+from pathlib import Path
+
 import pyrootutils
+
+from mattstools.mattstools.torch_utils import to_np
 
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
 
 import logging
 
+import h5py
 import hydra
+import torch as T
 from omegaconf import DictConfig
 
 from mattstools.mattstools.hydra_utils import reload_original_config
@@ -34,21 +40,16 @@ def main(cfg: DictConfig) -> None:
 
         log.info("Running the prediction loop")
         outputs = trainer.predict(model=model, datamodule=datamodule)
-        print(outputs)
 
-        # log.info("Combining predictions across dataset")
-        # keys = list(outputs[0].keys())
-        # comb_dict = {key: T.vstack([o[key] for o in outputs]) for key in keys}
+        log.info("Combining predictions across dataset")
+        keys = list(outputs[0].keys())
+        comb_dict = {key: T.vstack([o[key] for o in outputs]) for key in keys}
 
-        # output_path.mkdir(exist_ok=True, parents=True)
-
-        # # Modify the datamodule to read from the test set
-        # cfg.datamodule.train_conf.file_list = ["events_0_selected.h5"]
-        # datamodule = hydra.utils.instantiate(cfg.datamodule)
-
-        # # Load the trainer to facilitate data manegement and run test loop
-        # trainer = Trainer(accelerator="auto", devices=1)
-        # trainer.test(model, datamodule)
+        log.info("Saving Outputs")
+        Path("outputs").mkdir(exist_ok=True, parents=True)
+        with h5py.File(f"Outputs/{dataset}_test.h5", mode="w") as file:
+            for key in keys:
+                file.create_dataset(key, data=to_np(comb_dict[key]))
 
 
 if __name__ == "__main__":
