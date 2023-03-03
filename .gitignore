@@ -2,15 +2,16 @@
 __pycache__
 data/
 logs/
+lightning_logs/
 outputs/
 plots/
 .vscode/
 container/
 slurmscripts/
-user**/**
-**user**
+logs/
+*mypy*
+
 # File types
-.mypy*
 *.pyc
 *.ipynb
 *.out

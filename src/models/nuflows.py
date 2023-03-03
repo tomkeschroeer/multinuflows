@@ -1,299 +1,212 @@
-import torch as T
+from functools import partial
+from typing import Mapping
 
+import numpy as np
 import pytorch_lightning as pl
-from nflows import flows, distributions
+import torch as T
+import wandb
+from nflows import distributions, flows
 
-from mattstools.bayesian import contains_bayesian_layers, prior_loss
-from mattstools.modules import DeepSet, DenseNetwork
-from mattstools.flows.transforms import stacked_norm_flow
-from mattstools.gnets.modules import GraphNeuralNetwork
-
-from src.utils import define_wandb_metrics
+from mattstools.mattstools.bayesian import contains_bayesian_layers, prior_loss
+from mattstools.mattstools.flows.transforms import stacked_norm_flow
+from mattstools.mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
+from mattstools.mattstools.torch_utils import get_sched
 
 
 class NeutrinoFlow(pl.LightningModule):
-    """A conditional flow for neutrino momentum estimation"""
+    """A conditional flow for neutrino momentum estimation."""
 
     def __init__(
         self,
         *,
-        xz_dim: int,
-        ctxt_dim: list,
-        embed_kwargs: dict,
-        deepset_kwargs: dict,
-        flow_kwargs: dict,
-        prior_weight: float = 0.0,
+        data_dims: list,
+        embed_conf: Mapping,
+        deepset_conf: Mapping,
+        flow_conf: Mapping,
+        sched_conf: Mapping,
+        optimizer: partial,
+        prior_weight: float = 1e-5
     ) -> None:
         """
         Args:
-            xz_dim: Dimension of the data and latent space for the flow
-            ctxt_dim: List containins the shapes for the context information
-                [misc, met, leptons, jets]
-            gnn_kwargs: Kwargs for setting up the gnn
-            embd_kwargs: Kwargs for the context embedding network
-            flow_kwargs: Kwargs for setting up the flow
-            prior_weight: The weight to apply to the bayesian prior (usually 1/n_train)
+            dim: List of the dimensions of the data used in this model
+                [misc, met, leptons, jets, nu]
+            embed_conf: Context embedding network configuraion.
+            deepset_conf: DeepSet configuraion.
+            flow_conf: Invertible neural network configuration.
+            prior_weight: Weight for the bayesian loss term
+            sched_conf: Config for the scheduler
+            optimizer: Partially initialised optimizer
+            prior_weight: Weight for the bayesian prior, only if bayesian
         """
         super().__init__()
-        self.save_hyperparameters()
+        self.save_hyperparameters(logger=False)
 
         # Split the input dimension into its component parts
-        self.misc_dim = ctxt_dim[0]
-        self.met_dim = ctxt_dim[1]
-        self.lep_dim = ctxt_dim[2]
-        self.jet_dim = ctxt_dim[3]
+        self.misc_dim, self.met_dim, self.lep_dim, self.jet_dim, self.nu_dim = data_dims
 
-        # Declare the upcoming metrics for wandb
-        define_wandb_metrics(
-            "train/loss",
-            "train/neg_log_liklihood",
-            "train/prior",
-            "val/loss",
-            "val/neg_log_liklihood",
-            "val/prior",
-        )
+        # The misc and met dimensions need to be converted to intergers
+        self.misc_dim = self.misc_dim[0]
+        self.met_dim = self.met_dim[0]
+
+        # The number of leptons, jets and neutrinos used in this model
+        self.n_nu = self.nu_dim[0]
+        self.n_lep = self.lep_dim[0]
+        self.n_jets = self.jet_dim[0]
+
+        # The dimensions of the flattened tensors for leps and nus
+        # This is needed as the flow package requires them to be a specific type
+        self.nu_flat_dim = int(np.prod(self.nu_dim))
+        self.lep_flat_dim = int(np.prod(self.lep_dim))
+
+        # Initialise the individual normalisation layers
+        self.misc_normaliser = IterativeNormLayer(self.misc_dim)
+        self.met_normaliser = IterativeNormLayer(self.met_dim)
+        self.lep_normaliser = IterativeNormLayer(self.lep_dim, extra_dims=0)
+        self.jet_normaliser = IterativeNormLayer(self.jet_dim[-1])  # Will be masked
+        self.nu_normaliser = IterativeNormLayer(self.nu_dim, extra_dims=0)
 
         # Initialise the deep set
         self.jet_deepset = DeepSet(
-            inpt_dim=self.jet_dim,
-            ctxt_dim=self.misc_dim + self.met_dim + self.lep_dim,
-            **deepset_kwargs,
+            inpt_dim=self.jet_dim[-1],
+            ctxt_dim=self.misc_dim + self.met_dim + self.lep_flat_dim,
+            **deepset_conf,
         )
 
         # Initialise the context embedding network
         self.embed_net = DenseNetwork(
             inpt_dim=self.misc_dim
             + self.met_dim
-            + self.lep_dim
+            + np.prod(self.lep_dim)
             + self.jet_deepset.outp_dim,
-            **embed_kwargs,
+            **embed_conf,
         )
 
         # Save the flow: a combination of the inn and a gaussian
         self.flow = flows.Flow(
             stacked_norm_flow(
-                xz_dim=xz_dim, ctxt_dim=self.embed_net.outp_dim, **flow_kwargs
+                xz_dim=self.nu_flat_dim, ctxt_dim=self.embed_net.outp_dim, **flow_conf
             ),
-            distributions.StandardNormal([xz_dim]),
+            distributions.StandardNormal([np.prod(self.nu_dim)]),
         )
 
         # Check to see if the network has any bayesian layers
         self.do_bayesian = contains_bayesian_layers(self)
 
-    def _get_flow_tensors(self, sample: tuple) -> tuple:
-        """Combines the sample unpacking with the FF components of the network
-        - This is a common step needed for generation, inference, loss calculation etc
-        """
+    def on_fit_start(self, *_args) -> None:
+        """Function to run at the start of training."""
 
-        # Unpack the sample (let it fail naturally if the lengths dont match)
-        if len(sample) == 4:
-            misc, met, lep, jet = sample
-            nu = None
-        else:
-            misc, met, lep, jet, nu = sample
+        # Define the metrics for wandb (otherwise the min wont be stored!)
+        if wandb.run is not None:
+            wandb.define_metric("train/log_lik", summary="max")
+            wandb.define_metric("train/prior", summary="min")
+            wandb.define_metric("train/total_loss", summary="min")
+            wandb.define_metric("valid/log_lik", summary="max")
+            wandb.define_metric("valid/prior", summary="min")
+            wandb.define_metric("valid/total_loss", summary="min")
+
+    def get_flow_ctxt(
+        self, misc: T.Tensor, met: T.Tensor, lep: T.Tensor, jet: T.Tensor
+    ) -> tuple:
+        """Gets the context tensor for the flow using the FF components of the
+        net."""
+
+        # Make a mask for the input jets based on zero padding
+        jet_mask = ~T.all(jet == 0, dim=-1)
+
+        # Pass the inputs through the normalisation layers
+        misc = self.misc_normaliser(misc)
+        met = self.met_normaliser(met)
+        lep = self.lep_normaliser(lep)
+        jet = self.jet_normaliser(jet, jet_mask)
 
         # Pass the jet tensor through the deep set
         jet = self.jet_deepset(
             inpt=jet,
-            mask=T.all(jet == 0, dim=-1),  # Expecting the jets to be 0 padded
+            mask=jet_mask,
             ctxt=T.cat([misc, met, lep], dim=-1),
         )
 
         # Combine all inputs and pass through the embedding network
-        ctxt = self.embed_net(T.cat([misc, met, lep, jet], dim=-1))
+        return self.embed_net(T.cat([misc, met, lep, jet], dim=-1))
 
-        ## Return the context and the neutrino target
-        return ctxt, nu
+    def _shared_step(self, sample: tuple) -> T.Tensor:
+        """Combination of the get_flow_tensors and log_prob methods to allow
+        the forward hooks used by other packages to be activated during
+        training."""
+        misc, met, lep, jet, nu = sample
+        ctxt, neut = self.get_flow_ctxt(misc, met, lep, jet)
+        nu = self.nu_normaliser(nu)
+        log_lik = self.flow.log_prob(neut, context=ctxt).mean()
+        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
+        total_loss = -log_lik + self.hparams.prior_weight * prior
 
-    def forward(self, sample: tuple) -> T.Tensor:
-        """Combination of the get_flow_tensors and log_prob methods to allow the
-        forward hooks used by other packages to be activated during training
-        """
-        ctxt, neut = self._get_flow_tensors(sample)
-        log_lik = -self.flow.log_prob(neut, context=ctxt)
-        return log_lik
+        return log_lik, prior, total_loss
 
     def training_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
-        log_lik = self(batch).mean()
-        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
-        loss = log_lik + self.hparams.prior_weight * prior  # type: ignore
-        self.log("train/neg_log_liklihood", log_lik)
+        log_lik, prior, total_loss = self._shared_step(batch)
+        self.log("train/log_lik", log_lik)
         self.log("train/prior", prior)
-        self.log("train/loss", loss)
-        return loss
+        self.log("train/total_loss", total_loss)
+        return total_loss
 
     def validation_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
-        log_lik = self(batch).mean()
-        prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
-        loss = log_lik + self.hparams.prior_weight * prior  # type: ignore
-        self.log("train/neg_log_liklihood", log_lik)
-        self.log("train/prior", prior)
-        self.log("train/loss", loss)
-        return loss
+        log_lik, prior, total_loss = self._shared_step(batch)
+        self.log("valid/log_lik", log_lik)
+        self.log("valid/prior", prior)
+        self.log("valid/total_loss", total_loss)
+        return total_loss
 
-    def generate(self, batch: tuple, n_points: int = 1) -> T.Tensor:
-        """Generate points in the X space by sampling from the latent"""
-        ctxt, _ = self._get_flow_tensors(batch)
-        generated = self.flow.sample(n_points, context=ctxt).squeeze()
-        return generated
+    def predict_step(self, batch: tuple, _batch_idx: int) -> None:
+        """Single prediction step which generates a batch of samples."""
+        return self.sample_and_log_prob(batch)
 
-    def sample_and_log_prob(self, batch: tuple, n_points: int = 100) -> tuple:
-        """Generate many points per sample and return all with their log likelihoods"""
-        ctxt, _ = self._get_flow_tensors(batch)
-        return self.flow.sample_and_log_prob(n_points, ctxt)
+    def generate(self, inputs: tuple, n_points: int = 1) -> T.Tensor:
+        """Generate points in the X space by sampling from the latent."""
+        ctxt = self.get_flow_ctxt(*inputs)
+        gen_nu = self.flow.sample(n_points, context=ctxt)
+        gen_nu = self.nu_normaliser.reverse(gen_nu.squeeze())
+        return gen_nu
 
-    def get_mode(self, sample, n_points=100) -> T.Tensor:
-        """Generate points, then select the one with the most likely value in the
-        reconstruction space
-        """
-        gen, log_like = self.sample_and_log_prob(sample, n_points=n_points)
-        return gen[T.arange(len(gen)), log_like.argmax(dim=-1)]
+    def sample_and_log_prob(self, inputs: tuple, n_points: int = 256) -> tuple:
+        """Generate many points per sample and return all with their log
+        likelihoods."""
+        ctxt = self.get_flow_ctxt(*inputs)
+        gen_nu, log_probs = self.flow.sample_and_log_prob(n_points, ctxt)
+        gen_nu = self.nu_normaliser.reverse(gen_nu.squeeze())
+        return gen_nu, log_probs
 
-    def get_latents(self, sample) -> T.Tensor:
-        """Get the latent space embeddings given neutrino and context information"""
-        ctxt, neut = self._get_flow_tensors(sample)
-        return self.flow.transform_to_noise(neut, context=ctxt)
+    def get_mode(self, inputs: tuple, n_points: int = 256) -> T.Tensor:
+        """Generate points, then select the one with the most likely value in
+        the reconstruction space."""
+        gen_nu, log_like = self.sample_and_log_prob(inputs, n_points=n_points)
+        return gen_nu[T.arange(len(gen_nu)), log_like.argmax(dim=-1)]
 
+    def get_latents(self, sample: tuple) -> T.Tensor:
+        """Get the latent space embeddings given neutrino and context
+        information."""
+        misc, met, lep, jet, nu = sample
+        ctxt = self.get_flow_ctxt(misc, met, lep, jet)
+        nu = self.nu_normaliser(nu)
+        return self.flow.transform_to_noise(nu, context=ctxt)
 
-# class GraphNeutrinoFlow(pl.LightningModule):
-#     """A conditional flow for neutrino momentum estimation
-#     """
+    def configure_optimizers(self) -> dict:
+        """Configure the optimisers and learning rate sheduler for this
+        model."""
 
-#     def __init__(
-#         self,
-#         *
-#         xz_dim: int,
-#         ctxt_dim: list,
-#         embd_kwargs: dict,
-#         gnn_kwargs: dict,
-#         flow_kwargs: dict,
-#     ) -> None:
-#         """
-#         Args:
-#             xz_dim: Dimension of the data and latent space for the flow
-#             ctxt_dim: List containins the shapes for the context information
-#                 [misc, met, leptons, jets]
-#             embd_kwargs: Kwargs for the embedding network for the object types
-#             gnn_kwargs: Kwargs for setting up the gnn
-#             flow_kwargs: Kwargs for setting up the flow
-#         """
-#         super().__init__()
-#         self.save_hyperparameters()
+        # Finish initialising the partialy created methods
+        opt = self.hparams.optimizer(params=self.parameters())
 
-#         # Split the input dimension into its component parts
-#         self.misc_dim = self.ctxt_dim[0]
-#         self.met_dim = self.ctxt_dim[1]
-#         self.lep_dim = self.ctxt_dim[2]
-#         self.jet_dim = self.ctxt_dim[3]
+        # Use mattstools to initialise the scheduler (cyclic-epoch sync)
+        sched = get_sched(
+            self.hparams.sched_conf.mattstools,
+            opt,
+            steps_per_epoch=len(self.trainer.datamodule.train_dataloader()),
+            max_epochs=self.trainer.max_epochs,
+        )
 
-#         # Declare the upcoming metrics for wandb
-#         define_wandb_metrics(
-#             "train/loss",
-#             "train/log_liklihood",
-#             "train/prior",
-#             "val/loss",
-#             "val/log_liklihood",
-#             "val/prior",
-#         )
-
-#         # Initialise the embedding networks for each of the objects (met, lep, jets)
-#         self.met_embed_net = DenseNetwork(inpt_dim=self.met_dim, **embd_kwargs)
-#         self.lep_embed_net = DenseNetwork(inpt_dim=self.lep_dim, **embd_kwargs)
-
-#         # Initialise the graph network that mixes the information together
-#         self.gnn = GraphNeuralNetwork(
-#             inpt_dim=[self.jet_embed_net, 0, self.misc_dim], **gnn_kwargs
-#         )
-
-#         # Save the flow object, a combination of the inn and a gaussian
-#         self.flow = flows.Flow(
-#             stacked_norm_flow(
-#                 xz_dim=xz_dim,
-#                 ctxt_dim=self.gnn.outp_dim[-1],
-#                 **flow_kwargs
-#             ),
-#             distributions.StandardNormal([xz_dim]),
-#         )
-
-#         # Check to see if the network has any bayesian layers
-#         self.do_bayesian = contains_bayesian_layers(self)
-
-
-# def get_flow_tensors(self, sample):
-#     """Given a sample (including the target), get the contextual and target tensors
-#     for the the normalising flow
-#     - called for forward passes
-#     - includes passing the jets through the deep set
-#     """
-
-#     ## Unpack the sample
-#     met, lep, misc, jets, neut = sample
-
-#     ## Pass the data through a conditional deep set
-#     jets = self.jet_ds(
-#         tensor=jets,
-#         mask=jets[..., 0] != -T.inf,
-#         ctxt=T.cat([met, lep, misc], dim=-1),
-#     )
-#     ctxt = T.cat([met, lep, misc, jets], dim=-1)
-
-#     ## Pass through the embedding network
-#     ctxt = self.embd_net(ctxt)
-
-#     ## Return the context AND the target
-#     return ctxt, neut
-
-# def forward(self, sample: tuple):
-#     """Combination of the get_flow_tensors and log_prob methods to allow the
-#     forward hooks used by other packages to be activated during training
-#     """
-#     ctxt, neut = self.get_flow_tensors(sample)
-#     log_lik = -self.flow.log_prob(neut, context=ctxt)
-#     return log_lik
-
-# def get_losses(self, sample: tuple, _batch_idx: int, _epoch_num: int) -> dict:
-#     """For this model there is only one loss and that is the log probability"""
-#     log_lik = self.forward(sample).mean()
-#     prior = prior_loss(self) if self.do_bayesian else T.zeros_like(log_lik)
-#     return {
-#         "log_liklihood": log_lik,
-#         "prior": prior,
-#         "total": log_lik + self.prior_weight * prior,
-#     }
-
-# def generate(self, sample, n_points=1) -> T.Tensor:
-#     """Generate points in the X space by sampling from the latent"""
-#     ctxt, _ = self.get_flow_tensors(sample)
-#     generated = self.flow.sample(n_points, context=ctxt).squeeze()
-#     return generated
-
-# def sample_and_log_prob(self, sample, n_points=100) -> T.Tensor:
-#     """Generate many points per sample and return all with their log likelihoods"""
-#     ctxt, _ = self.get_flow_tensors(sample)
-#     return self.flow.sample_and_log_prob(n_points, ctxt)
-
-# def get_mode(self, sample, n_points=100) -> T.Tensor:
-#     """Generate points, then select the one with the most likely value in the
-#     reconstruction space
-#     """
-#     gen, log_like = self.sample_and_log_prob(sample, n_points=n_points)
-#     return gen[T.arange(len(gen)), log_like.argmax(dim=-1)]
-
-# def get_latents(self, sample):
-#     """Get the latent space embeddings given neutrino and context information"""
-#     ctxt, neut = self.get_flow_tensors(sample)
-#     return self.flow.transform_to_noise(neut, context=ctxt)
-
-# def on_train_start(self, epoch_num: int):
-#     """Use wandb to log the parameters of the first layer as a histogram"""
-#     if wandb.run is None:
-#         return
-
-#     ## Log the distribution of weights in the first linear or bayesian linear
-#     for b in base_modules(self):
-#         if isinstance(b, (nn.Linear, BayesianLinear)):
-#             wandb.log(
-#                 {"layer_weights": wandb.Histogram(to_np(b.weight.data.flatten()))},
-#                 commit=False,
-#             )
-#             break
+        # Return the dict for the lightning trainer
+        return {
+            "optimizer": opt,
+            "lr_scheduler": {"scheduler": sched, **self.hparams.sched_conf.lightning},
+        }
