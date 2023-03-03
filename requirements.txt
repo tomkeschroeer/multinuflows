@@ -3,7 +3,7 @@ torch
 torchvision
 pytorch-lightning
 torchmetrics
-# mattstools # Should be a submodule instead
+# mattstools # Should be a submodule instead!
 geomloss
 
 # hydra
