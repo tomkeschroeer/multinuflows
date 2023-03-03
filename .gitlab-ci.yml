@@ -2,12 +2,12 @@ stages:
   # - lint
   - build
 
-# pre-commit:
-#   stage: lint
-#   image: python:3.11.1
-#   script:
-#     - pip install pre-commit
-#     - pre-commit run --all-files
+pre-commit:
+  stage: lint
+  image: python:3.10
+  script:
+    - pip install pre-commit
+    - pre-commit run --all-files
 
 build_latest:
   stage: build
@@ -15,7 +15,7 @@ build_latest:
     changes:
       - docker/base.Dockerfile
       - requirements.txt
-      - .gitlab-ci.yaml
+      - .gitlab-ci.yml
   tags: # CERN specific
     - docker-image-build
   except: # Dont run daily
