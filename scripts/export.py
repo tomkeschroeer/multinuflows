@@ -35,6 +35,11 @@ def main(cfg: DictConfig) -> None:
         log.info("Running the prediction loop")
         outputs = trainer.predict(model=model, datamodule=datamodule)
         print(outputs)
+
+        # log.info("Combining predictions across dataset")
+        # keys = list(outputs[0].keys())
+        # comb_dict = {key: T.vstack([o[key] for o in outputs]) for key in keys}
+
         # output_path.mkdir(exist_ok=True, parents=True)
 
         # # Modify the datamodule to read from the test set
