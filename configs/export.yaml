@@ -13,5 +13,3 @@ datasets:
 project_name: nu_flows
 network_name: dilepton_test
 batch_size: 512
-
-

@@ -1,26 +1,30 @@
-FROM pytorch/pytorch:latest
+# Load the base pytorch image
+FROM pytorch/pytorch:1.13.1-cuda11.6-cudnn8-runtime
 
+# Local arguments and envs
+ENV LANG C.UTF-8
+ENV LC_ALL C.UTF-8
+ENV PIP_ROOT_USER_ACTION=ignore
 ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get -y update && \
-    apt-get -y upgrade && \
-    apt-get -y install \
-        build-essential \
-        wget \
-        curl \
-        git \
-        make \
-        gcc \
-        graphviz \
-        sudo
+# Update and install packages
+RUN apt-get -y update && apt-get -y upgrade
+RUN apt-get -y install \
+    build-essential \
+    wget \
+    curl \
+    git \
+    make \
+    gcc \
+    graphviz \
+    sudo \
+    h5utils \
+    vim \
 
-COPY requirements.txt .
-
-RUN conda update conda
-RUN conda update conda-build
-RUN conda install pip
-
+# Update python pip
 RUN python -m pip install --upgrade pip
-RUN python -m pip install --upgrade -r requirements.txt
+RUN python -m pip --version
 
-RUN conda install pyg -c pyg
+# Install dependencies
+COPY requirements.txt .
+RUN python -m pip install --upgrade -r requirements.txt

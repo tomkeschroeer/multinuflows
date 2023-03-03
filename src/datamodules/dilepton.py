@@ -1,5 +1,5 @@
-from copy import deepcopy
 import logging
+from copy import deepcopy
 from pathlib import Path
 from typing import Mapping, Optional, Union
 
@@ -116,7 +116,7 @@ class DileptonData(Dataset):
         # Ensure zero padding of the jets post transformation
         self.jet[~self.jet_mask] = 0
 
-        ## WE DONT FLATTENT THE LEP OR NU AS WE NEED THE SHAPE IF WE ARE TO USE GRAPHS
+        # WE DONT FLATTENT THE LEP OR NU AS WE NEED THE SHAPE IF WE ARE TO USE GRAPHS
 
     def plot_variables(self, path: str = "plots") -> None:
         """Plot some histograms showing the dataset distributions."""
