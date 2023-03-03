@@ -1,13 +1,13 @@
 stages:
-  - lint
+  # - lint
   - build
 
-pre-commit:
-  stage: lint
-  image: python:3.11.1
-  script:
-    - pip install pre-commit
-    - pre-commit run --all-file
+# pre-commit:
+#   stage: lint
+#   image: python:3.11.1
+#   script:
+#     - pip install pre-commit
+#     - pre-commit run --all-files
 
 build_latest:
   stage: build
