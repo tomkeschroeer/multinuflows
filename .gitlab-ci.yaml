@@ -2,6 +2,28 @@ stages:
   - lint
   - build
 
-include:
-  - .gitlab/.ci-pre-commit.yaml
-  - .gitlab/.ci-build.yaml
+pre-commit:
+  stage: lint
+  image: python:3.11.1
+  script:
+    - pip install pre-commit
+    - pre-commit run --all-file
+
+build_latest:
+  stage: build
+  only:
+    changes:
+      - docker/base.Dockerfile
+      - requirements.txt
+      - .gitlab-ci.yaml
+  tags: # CERN specific
+    - docker-image-build
+  except: # Dont run daily
+    - schedules
+  script: # Needs to be defined, but is overwritten
+    - "echo"
+  variables: # CERN specific tags
+    TAG: latest
+    IMAGE_NAME: jettag-image
+    TO: '${CI_REGISTRY}/${CI_PROJECT_NAMESPACE}/${CI_PROJECT_NAME}/${IMAGE_NAME}:${TAG}'
+    DOCKER_FILE: docker/base.Dockerfile
