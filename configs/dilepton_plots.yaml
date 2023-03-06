@@ -1,0 +1,157 @@
+linspace: &linspace
+  _target_: numpy.linspace
+  _partial_: true
+
+data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep
+data_file: events_0_selected.h5
+plot_dir: /home/users/l/leighm/nuflows/plots
+require_tops: True
+
+neutrino_list:
+- name: 2023-03-04_07-30-06-625195
+  label: $\nu$-Flow
+  n_samples: 256
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
+  hist_kwargs:
+    color: r
+
+- name: 2023-03-04_07-30-06-625195
+  label: $\nu$-Flow Mode
+  n_samples: 256
+  use_mode: True
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
+  hist_kwargs:
+    color: b
+
+nu_plots:
+- name: px
+  label: $p_x^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -300
+    stop: 300
+    num: 50
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -300
+    stop: 300
+    num: 50
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -800
+    stop: 800
+    num: 50
+  plt_config:
+    logy: True
+- name: E
+  label: $E^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 500
+    num: 50
+  plt_config:
+    logy: True
+
+w_plots:
+- name: px
+  label: $p_x^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -300
+    stop: 300
+    num: 50
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -300
+    stop: 300
+    num: 50
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -1000
+    stop: 1000
+    num: 50
+  plt_config:
+    logy: True
+- name: E
+  label: $E^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 1000
+    num: 50
+  plt_config:
+    logy: True
+- name: m
+  label: $m_W$ [GeV]
+  bins:
+    <<: *linspace
+    start: 50
+    stop: 110
+    num: 50
+  plt_config:
+    logy: True
+
+top_plots:
+- name: px
+  label: $p_x^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 50
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 50
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -1000
+    stop: 1000
+    num: 50
+  plt_config:
+    logy: True
+- name: E
+  label: $E^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 1500
+    num: 50
+  plt_config:
+    logy: True
+- name: m
+  label: $m_t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 100
+    stop: 240
+    num: 50
+  plt_config:
+    logy: False

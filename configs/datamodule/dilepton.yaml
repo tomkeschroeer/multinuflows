@@ -24,6 +24,6 @@ test_conf:
 loader_conf:
   pin_memory: True
   batch_size: 512
-  num_workers: 4
+  num_workers: 2
 
 val_frac: 0.1

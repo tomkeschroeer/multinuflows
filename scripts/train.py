@@ -19,7 +19,9 @@ from mattstools.mattstools.hydra_utils import (
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base=None, config_path=root / "configs", config_name="train.yaml")
+@hydra.main(
+    version_base=None, config_path=str(root / "configs"), config_name="train.yaml"
+)
 def main(cfg: DictConfig) -> None:
     log.info("Setting up full job config")
     if cfg.full_resume:

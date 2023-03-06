@@ -2,8 +2,6 @@ from pathlib import Path
 
 import pyrootutils
 
-from mattstools.mattstools.torch_utils import to_np
-
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
 
 import logging
@@ -14,11 +12,14 @@ import torch as T
 from omegaconf import DictConfig
 
 from mattstools.mattstools.hydra_utils import reload_original_config
+from mattstools.mattstools.torch_utils import to_np
 
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base=None, config_path=root / "configs", config_name="export.yaml")
+@hydra.main(
+    version_base=None, config_path=str(root / "configs"), config_name="export.yaml"
+)
 def main(cfg: DictConfig) -> None:
     log.info("Loading run information")
     orig_cfg = reload_original_config(cfg, get_best=True)
@@ -36,6 +37,7 @@ def main(cfg: DictConfig) -> None:
         datamodule = hydra.utils.instantiate(orig_cfg.datamodule)
 
         log.info("Instantiating the trainer")
+        orig_cfg.trainer["enable_progress_bar"] = True
         trainer = hydra.utils.instantiate(orig_cfg.trainer)
 
         log.info("Running the prediction loop")
@@ -47,7 +49,7 @@ def main(cfg: DictConfig) -> None:
 
         log.info("Saving Outputs")
         Path("outputs").mkdir(exist_ok=True, parents=True)
-        with h5py.File(f"Outputs/{dataset}_test.h5", mode="w") as file:
+        with h5py.File(f"outputs/{dataset}", mode="w") as file:
             for key in keys:
                 file.create_dataset(key, data=to_np(comb_dict[key]))
 

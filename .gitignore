@@ -2,6 +2,7 @@
 __pycache__
 data/
 logs/
+wandb/
 lightning_logs/
 outputs/
 plots/

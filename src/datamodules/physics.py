@@ -19,7 +19,7 @@ class Mom4Vec:
         data: np.ndarray | T.Tensor,
         oth: None | np.ndarray | T.Tensor = None,
         is_cartesian: bool = True,
-        n_mom: int = 4,
+        n_mom: int | None = None,
     ) -> None:
         """
         args:
@@ -27,7 +27,10 @@ class Mom4Vec:
             oth: Other data which is not used as part of the momentum
         kwargs:
             is_cartesian: If the data provided is wrt cartesian coordinates
+                True:  self.mom = [px, py, px, E]
+                False: self.mom = [pt, eta, phi, E]
             n_mom: How many variables in the list refer to momentum
+                If none it infers from the shape
         """
 
         # Save the attributes
@@ -48,7 +51,11 @@ class Mom4Vec:
         else:
             self.mom = np.zeros((*data.shape[:-1], 4), dtype=np.float32)
 
-        # Fill in the array
+        # Infer the number of kinematic inputs
+        if n_mom is None:
+            n_mom = min(data.shape[-1], 4)
+
+        # Fill in the momentum array
         if n_mom == 4:
             self.mom = data[..., :4]
         elif n_mom == 3:
@@ -146,6 +153,11 @@ class Mom4Vec:
         return self.mom[..., 3:4]
 
     @property
+    def E(self) -> np.ndarray | T.Tensor:
+        """Shorthand for energy."""
+        return self.energy
+
+    @property
     def mass(self) -> np.ndarray | T.Tensor:
         """Return the mass using the m2=E2-p2."""
         if self.is_cartesian:
@@ -157,6 +169,11 @@ class Mom4Vec:
                 np.abs(self.energy**2 - (self.pt * np.cosh(self.eta)) ** 2)
             )
             return mass
+
+    @property
+    def m(self) -> np.ndarray | T.Tensor:
+        """Shorthand for mass."""
+        return self.mass
 
     def __len__(self):
         return len(self.mom)
@@ -186,7 +203,7 @@ class Mom4Vec:
             self.is_cartesian = True
 
     def to_spherical(self) -> None:
-        """Changes the saved momentum tensor to cartesian inplace."""
+        """Changes the saved momentum tensor to spherical inplace."""
         if not self.is_cartesian:
             return
 
@@ -212,6 +229,9 @@ class Mom4Vec:
             else:
                 idx = slice(idx, idx + 1)
         return Mom4Vec(self.mom[idx], self.oth[idx], is_cartesian=self.is_cartesian)
+
+    def __repr__(self) -> str:
+        return f"Mom4Vec({self.mom.shape})"
 
 
 def change_from_ptetaphiE(

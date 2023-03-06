@@ -21,18 +21,18 @@ deepset_conf:
     do_bayesian: ${model.embed_conf.do_bayesian}
   attn_net_kwargs:
     outp_dim: 2
-    num_blocks: 1
+    num_blocks: 2
     hddn_dim: 128
     nrm: layer
     do_bayesian: ${model.embed_conf.do_bayesian}
   post_net_kwargs:
-    num_blocks: 1
+    num_blocks: 2
     hddn_dim: 128
     nrm: layer
     do_bayesian: ${model.embed_conf.do_bayesian}
 
 flow_conf:
-  nstacks: 6
+  nstacks: 10
   param_func: cplng
   invrt_func: rqs
   net_kwargs:
@@ -62,4 +62,4 @@ sched_conf:
   lightning:
     monitor: valid/total_loss
     interval: step
-    frequency: 1
+    frequency: 10

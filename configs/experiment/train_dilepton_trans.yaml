@@ -1,0 +1,7 @@
+# @package _global_
+defaults:
+  - override /model: transformer.yaml
+
+
+project_name: nu_flows
+network_name: transformer_test
