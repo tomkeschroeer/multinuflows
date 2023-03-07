@@ -10,7 +10,7 @@ require_tops: True
 neutrino_list:
 - name: 2023-03-04_07-30-06-625195
   label: $\nu$-Flow
-  n_samples: 256
+  n_samples: 5
   use_mode: False
   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
   hist_kwargs:
@@ -18,49 +18,58 @@ neutrino_list:
 
 - name: 2023-03-04_07-30-06-625195
   label: $\nu$-Flow Mode
-  n_samples: 256
+  n_samples: 5
   use_mode: True
   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
   hist_kwargs:
     color: b
 
-nu_plots:
-- name: px
-  label: $p_x^{\nu}$ [GeV]
-  bins:
-    <<: *linspace
-    start: -300
-    stop: 300
-    num: 50
-  plt_config:
-    logy: True
-- name: py
-  label: $p_y^{\nu}$ [GeV]
-  bins:
-    <<: *linspace
-    start: -300
-    stop: 300
-    num: 50
-  plt_config:
-    logy: True
-- name: pz
-  label: $p_y^{\nu}$ [GeV]
-  bins:
-    <<: *linspace
-    start: -800
-    stop: 800
-    num: 50
-  plt_config:
-    logy: True
-- name: E
-  label: $E^{\nu}$ [GeV]
-  bins:
-    <<: *linspace
-    start: 0
-    stop: 500
-    num: 50
-  plt_config:
-    logy: True
+nu_plots: []
+# - name: px
+#   label: $p_x^{\nu}$ [GeV]
+#   bins:
+#     <<: *linspace
+#     start: -300
+#     stop: 300
+#     num: 50
+#   plt_config:
+#     logy: True
+# - name: py
+#   label: $p_y^{\nu}$ [GeV]
+#   bins:
+#     <<: *linspace
+#     start: -300
+#     stop: 300
+#     num: 50
+#   plt_config:
+#     logy: True
+# - name: pz
+#   label: $p_y^{\nu}$ [GeV]
+#   bins:
+#     <<: *linspace
+#     start: -800
+#     stop: 800
+#     num: 50
+#   plt_config:
+#     logy: True
+# - name: E
+#   label: $E^{\nu}$ [GeV]
+#   bins:
+#     <<: *linspace
+#     start: 0
+#     stop: 500
+#     num: 50
+#   plt_config:
+#     logy: True
+# - name: del_eta
+#   label: $\Delta^{\eta}$
+#   bins:
+#     <<: *linspace
+#     start: 0
+#     stop: 6
+#     num: 50
+#   plt_config:
+#     logy: True
 
 w_plots:
 - name: px
@@ -105,6 +114,15 @@ w_plots:
     <<: *linspace
     start: 50
     stop: 110
+    num: 50
+  plt_config:
+    logy: True
+- name: del_eta
+  label: $\Delta^{\eta}$
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 6
     num: 50
   plt_config:
     logy: True
@@ -155,3 +173,12 @@ top_plots:
     num: 50
   plt_config:
     logy: False
+- name: del_eta
+  label: $\Delta^{\eta}$
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 6
+    num: 50
+  plt_config:
+    logy: True

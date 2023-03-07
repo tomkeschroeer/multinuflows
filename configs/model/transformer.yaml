@@ -3,20 +3,20 @@ _target_: src.models.nuflows.TransNeutrinoFlow
 prior_weight: 1.0e-5
 
 part_embed_conf:
-  hddn_dim: 128
+  hddn_dim: 256
   num_blocks: 1
   nrm: layer
   do_bayesian: False
 
 tve_conf:
-  model_dim: 64
+  model_dim: 128
   num_sa_layers: 3
   num_ca_layers: 2
   mha_config:
     num_heads: 4
-    drp: 0.1
+    drp: 0
   dense_config:
-    hddn_dim: 128
+    hddn_dim: 256
     num_blocks: 1
     nrm: layer
     do_bayesian: False

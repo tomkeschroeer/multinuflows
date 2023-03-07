@@ -1,0 +1,8 @@
+# @package _global_
+
+
+model:
+  _target_: src.models.nuflows.DoubleDeepFlow
+
+project_name: nu_flows
+network_name: double_test

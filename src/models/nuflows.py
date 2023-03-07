@@ -349,3 +349,97 @@ class TransNeutrinoFlow(NuFlowBase):
 
         # Pass through final embedding and return
         return self.embed_net(output)
+
+
+class DoubleDeepFlow(NuFlowBase):
+    """Standard flow which uses a deepset for the jet embedding."""
+
+    def __init__(
+        self,
+        *,
+        data_dims: list,
+        embed_conf: Mapping,
+        deepset_conf: Mapping,
+        flow_conf: Mapping,
+        sched_conf: Mapping,
+        optimizer: partial,
+        prior_weight: float = 1e-5
+    ) -> None:
+        """
+        Args:
+            dim: List of the dimensions of the data used in this model
+                [misc, met, leptons, jets, nu]
+            embed_conf: Context embedding network configuraion.
+            deepset_conf: DeepSet configuraion.
+            flow_conf: Invertible neural network configuration.
+            prior_weight: Weight for the bayesian loss term
+            sched_conf: Config for the scheduler
+            optimizer: Partially initialised optimizer
+            prior_weight: Weight for the bayesian prior, only if bayesian
+        """
+        super().__init__(data_dims)
+
+        # Initialise the deep set
+        self.jet_deepset = DeepSet(
+            inpt_dim=self.jet_dim[-1],
+            ctxt_dim=self.misc_dim + self.met_dim + self.lep_features,
+            **deepset_conf,
+        )
+
+        # Initialise the context embedding network
+        self.embed_net = DenseNetwork(
+            inpt_dim=self.misc_dim
+            + self.met_dim
+            + self.n_lep * self.lep_features
+            + 2 * self.jet_deepset.outp_dim,
+            **embed_conf,
+        )
+
+        # Save the flow: a combination of the inn and a gaussian
+        self.flow = flows.Flow(
+            stacked_norm_flow(
+                xz_dim=(self.n_nu * self.nu_features),
+                ctxt_dim=self.embed_net.outp_dim,
+                **flow_conf,
+            ),
+            distributions.StandardNormal([self.n_nu * self.nu_features]),
+        )
+
+        # Check to see if the network has any bayesian layers
+        self.do_bayesian = contains_bayesian_layers(self)
+
+    def get_flow_ctxt(
+        self, misc: T.Tensor, met: T.Tensor, lep: T.Tensor, jet: T.Tensor
+    ) -> tuple:
+        """Gets the context tensor for the flow using the FF components of the
+        net."""
+
+        # Make a mask for the input jets based on zero padding
+        jet_mask = T.any(jet != 0, dim=-1)
+
+        # Pass the inputs through the normalisation layers
+        misc = self.misc_normaliser(misc)
+        met = self.met_normaliser(met)
+        lep = self.lep_normaliser(lep)
+        jet = self.jet_normaliser(jet, jet_mask)
+
+        # Split the lepton tensor
+        flat_lep = lep.view(len(lep), -1)
+        lep1, lep2 = lep.split(1, dim=1)
+        lep1 = lep1.squeeze(1)
+        lep2 = lep2.squeeze(1)
+
+        # Pass the jets through the deep set twice with each lepton
+        jet1 = self.jet_deepset(
+            inpt=jet,
+            mask=jet_mask,
+            ctxt=T.cat([misc, met, lep1], dim=-1),
+        )
+        jet2 = self.jet_deepset(
+            inpt=jet,
+            mask=jet_mask,
+            ctxt=T.cat([misc, met, lep2], dim=-1),
+        )
+
+        # Combine all inputs and pass through the embedding network
+        return self.embed_net(T.cat([misc, met, flat_lep, jet1, jet2], dim=-1))

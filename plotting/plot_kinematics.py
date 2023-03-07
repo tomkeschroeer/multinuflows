@@ -22,15 +22,18 @@ def plot_reconstructions(
     # Use dotmaps they are much easier
     plot_info = [DotMap(**d) for d in plot_info]
 
-    for part in particles:
-        # Plot the neutrino kinematics for each variable
-        for info in plot_info:
-            # Plot the kinematics
+    for info in plot_info:
+
+        if info.name == "del_eta":
+
             plot_multi_hists_2(
-                data_list=[getattr(nu[part], info.name) for nu in neutrino_list],
+                data_list=[
+                    np.abs(nu[particles[0]].eta - nu[particles[1]].eta)
+                    for nu in neutrino_list
+                ],
                 data_labels=[nu.label for nu in neutrino_list],
                 col_labels=info.label,
-                path=plot_dir / f"{part}_{info.name}.png",
+                path=plot_dir / f"{particles[0]}_{particles[1]}_del_eta.png",
                 do_err=True,
                 bins=info.bins,
                 do_ratio_to_first=True,
@@ -39,24 +42,42 @@ def plot_reconstructions(
                 **info.plt_config,
             )
 
-            # Plot the correlation plots
-            for nu in neutrino_list:
-                # Repeat the tru_data for the multi sampled methods
-                tru_data = getattr(neutrino_list[0][part], info.name)
-                rec_data = getattr(nu[part], info.name)
-                tru_data = np.repeat(tru_data, rec_data.shape[-2], -2)
+        else:
 
-                # Sanitize the label
-                label = nu.label.translate(str.maketrans("", "", r"^ \{\}\\$[]"))
-
-                plot_corr_heatmaps(
-                    x_vals=tru_data,
-                    y_vals=rec_data,
-                    xlabel=neutrino_list[0].label + " " + info.label,
-                    ylabel=nu.label + " " + info.label,
+            # Plot the neutrino kinematics for each variable
+            for part in particles:
+                # Plot the kinematics
+                plot_multi_hists_2(
+                    data_list=[getattr(nu[part], info.name) for nu in neutrino_list],
+                    data_labels=[nu.label for nu in neutrino_list],
+                    col_labels=info.label,
+                    path=plot_dir / f"{part}_{info.name}.png",
+                    do_err=True,
                     bins=info.bins,
-                    path=plot_dir / f"{part}_{info.name}_{label}.png",
+                    do_ratio_to_first=True,
+                    hist_kwargs=[nu.hist_kwargs for nu in neutrino_list],
+                    err_kwargs=[nu.err_kwargs for nu in neutrino_list],
+                    **info.plt_config,
                 )
+
+                # Plot the correlation plots
+                for nu in neutrino_list:
+                    # Repeat the tru_data for the multi sampled methods
+                    tru_data = getattr(neutrino_list[0][part], info.name)
+                    rec_data = getattr(nu[part], info.name)
+                    tru_data = np.repeat(tru_data, rec_data.shape[-2], -2)
+
+                    # Sanitize the label
+                    label = nu.label.translate(str.maketrans("", "", r"^ \{\}\\$[]"))
+
+                    plot_corr_heatmaps(
+                        x_vals=tru_data,
+                        y_vals=rec_data,
+                        xlabel=neutrino_list[0].label + " " + info.label,
+                        ylabel=nu.label + " " + info.label,
+                        bins=info.bins,
+                        path=plot_dir / f"{part}_{info.name}_{label}.png",
+                    )
 
 
 def read_dilepton_file(file_path: Path, require_tops: bool = False) -> DotMap:
