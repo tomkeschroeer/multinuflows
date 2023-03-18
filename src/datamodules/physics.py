@@ -80,7 +80,7 @@ class Mom4Vec:
                 self.oth = np.concatenate([data[..., n_mom:], oth], axis=-1)
 
     @property
-    def shape(self):
+    def shape(self) -> tuple:
         return self.mom.shape
 
     @property
@@ -220,6 +220,28 @@ class Mom4Vec:
         """Add two collections of four momentum together."""
         assert self.is_cartesian and other.is_cartesian
         return Mom4Vec(self.mom + other.mom, is_cartesian=True)
+
+    def __sub__(self, other: Mom4Vec) -> Mom4Vec:
+        """Subtract two collections of four momentum together."""
+        assert self.is_cartesian and other.is_cartesian
+        return Mom4Vec(self.mom - other.mom, is_cartesian=True)
+
+    def __mul__(self, a: Mom4Vec | float) -> float | Mom4Vec:
+        """Multiply by a float or another 4 vector."""
+        # Multiply the momentum values by a scalar
+        if isinstance(a, (float, int)):
+            px = self.px * a
+            py = self.py * a
+            pz = self.pz * a
+            m = self.m
+            E = np.sqrt(np.abs(m**2 - (px**2 + py**2 + pz**2)))
+            oth = self.oth
+            mom = np.concatenate([px, py, pz, E, oth], axis=-1)
+            return Mom4Vec(mom)
+
+        # Lotentz dot product
+        if isinstance(a, Mom4Vec):
+            return self.E * a.E - self.px * a.px - self.py * a.py - self.pz * a.pz
 
     def __getitem__(self, idx: int | np.ndarray | slice) -> Mom4Vec:
         """Index, mask or slice the object."""

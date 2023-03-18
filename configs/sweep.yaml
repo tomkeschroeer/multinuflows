@@ -11,15 +11,30 @@ metric:
 
 parameters:
   model.flow_conf.nstacks:
-    min: 4
-    max: 10
-  model.optimizer.lr:
-    min: 1.0e-5
-    max: 1.0e-3
-    distribution: uniform
+    min: 10
+    max: 16
   model.sched_conf.mattstools.epochs_per_cycle:
     min: 2
     max: 50
+  model.te_conf.model_dim:
+    distribution: categorical
+    values:
+    - 32
+    - 64
+    - 128
+    - 256
+  model.te_conf.num_layers:
+    distribution: categorical
+    values:
+    - 2
+    - 3
+    - 4
+  model.optimizer.weight_decay:
+    min: 1.0e-5
+    max: 1.0e-2
+    distribution: uniform
+
+
 
 command:
   - ${env}

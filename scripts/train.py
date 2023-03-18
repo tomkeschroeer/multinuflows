@@ -55,9 +55,8 @@ def main(cfg: DictConfig) -> None:
     log.info("Saving config so job can be resumed")
     save_config(cfg)
 
-    if cfg.train:
-        log.info("Starting training!")
-        trainer.fit(model, datamodule, ckpt_path=cfg.ckpt_path)
+    log.info("Starting training!")
+    trainer.fit(model, datamodule, ckpt_path=cfg.ckpt_path)
 
 
 if __name__ == "__main__":

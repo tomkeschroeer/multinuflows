@@ -4,7 +4,7 @@
 defaults:
   - _self_
   - trainer: default.yaml
-  - model: default.yaml
+  - model: transformer_encoder.yaml
   - datamodule: dilepton.yaml
   - loggers: default.yaml
   - hydra: default.yaml
@@ -15,8 +15,6 @@ defaults:
 seed: 12345 # For reproducibility
 project_name: nu_flows # Determines output directory path and wandb project
 network_name: ${now:%Y-%m-%d}_${now:%H-%M-%S-%f} # Used for both saving and wandb
-train: True # Set False to skip model training
-test: False # Run test using best model from checkpoint callback
 ckpt_path: null # Checkpoint path to resume training
 
 # COMPLETELY replaces the above config with what is contained in ${paths.full_path}

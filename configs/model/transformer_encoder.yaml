@@ -1,0 +1,61 @@
+_target_: src.models.nuflows.TransEncoderNeutrinoFlow
+
+prior_weight: 1.0e-5
+
+part_embed_conf:
+  hddn_dim: 256
+  nrm: layer
+  do_bayesian: False
+
+te_conf:
+  model_dim: 128
+  num_layers: 4
+  mha_config:
+    num_heads: 4
+    drp: 0
+    init_zeros: True
+  dense_config:
+    hddn_dim: 256
+    nrm: layer
+    do_bayesian: False
+    output_init_zeros: True
+
+embed_conf:
+  outp_dim: 32
+  num_blocks: 2
+  hddn_dim: 128
+  nrm: layer
+  do_bayesian: False
+
+flow_conf:
+  nstacks: 10
+  param_func: cplng
+  invrt_func: rqs
+  net_kwargs:
+    num_blocks: 2
+    hddn_dim: 128
+    nrm: layer
+    do_bayesian: False
+  rqs_kwargs:
+    num_bins: 10
+    tail_bound: 4
+    tails: linear
+  do_lu: true
+  nrm: none
+
+# Full configuration for the model optimizer
+optimizer:
+  _target_: torch.optim.AdamW
+  _partial_: true
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+
+# Config dicts to pass to mattstools and pytorch lightning
+sched_conf:
+  mattstools:
+    name: cyclicwithwarmup
+    epochs_per_cycle: 10
+  lightning:
+    monitor: valid/total_loss
+    interval: step
+    frequency: 1

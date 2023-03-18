@@ -3,14 +3,17 @@ from typing import Mapping
 
 import pytorch_lightning as pl
 import torch as T
+import wandb
 from nflows import distributions, flows
 
-import wandb
 from mattstools.mattstools.bayesian import contains_bayesian_layers, prior_loss
 from mattstools.mattstools.flows.transforms import stacked_norm_flow
 from mattstools.mattstools.modules import DeepSet, DenseNetwork, IterativeNormLayer
 from mattstools.mattstools.torch_utils import get_sched
-from mattstools.mattstools.transformers import TransformerVectorEncoder
+from mattstools.mattstools.transformers import (
+    TransformerEncoder,
+    TransformerVectorEncoder,
+)
 
 
 class NuFlowBase(pl.LightningModule):
@@ -443,3 +446,120 @@ class DoubleDeepFlow(NuFlowBase):
 
         # Combine all inputs and pass through the embedding network
         return self.embed_net(T.cat([misc, met, flat_lep, jet1, jet2], dim=-1))
+
+
+class TransEncoderNeutrinoFlow(NuFlowBase):
+    """Standard flow which uses a transformer encoder only for all
+    embedding."""
+
+    def __init__(
+        self,
+        *,
+        data_dims: list,
+        part_embed_conf: Mapping,
+        te_conf: Mapping,
+        embed_conf: Mapping,
+        flow_conf: Mapping,
+        sched_conf: Mapping,
+        optimizer: partial,
+        prior_weight: float = 1e-5
+    ) -> None:
+        """
+        Args:
+            data_dims: List of the dimensions of the data used in this model
+                [misc, met, leptons, jets, nu]
+            part_embed_conf: Config for the particle embedders
+            te_conf: Configuration for the transformer encoder.
+            embed_conf: Context embedding network configuraion.
+            flow_conf: Invertible neural network configuration.
+            prior_weight: Weight for the bayesian loss term
+            sched_conf: Config for the scheduler
+            optimizer: Partially initialised optimizer
+            prior_weight: Weight for the bayesian prior, only if bayesian
+        """
+        super().__init__(data_dims)
+
+        # Initialise the transformer vector encoder
+        self.transformer = TransformerEncoder(**te_conf, ctxt_dim=self.misc_dim)
+
+        # Initialise each of the embedding networks
+        self.met_embedder = DenseNetwork(
+            inpt_dim=self.met_dim,
+            outp_dim=self.transformer.model_dim,
+            **part_embed_conf,
+        )
+        self.lep_embedder = DenseNetwork(
+            inpt_dim=self.lep_dim[-1],
+            outp_dim=self.transformer.model_dim,
+            **part_embed_conf,
+        )
+        self.jet_embedder = DenseNetwork(
+            inpt_dim=self.jet_dim[-1],
+            outp_dim=self.transformer.model_dim,
+            **part_embed_conf,
+        )
+
+        # The final context embedding network for the flow
+        self.embed_net = DenseNetwork(
+            inpt_dim=self.transformer.model_dim * 2,
+            **embed_conf,
+        )
+
+        # Save the flow: a combination of the inn and a gaussian
+        self.flow = flows.Flow(
+            stacked_norm_flow(
+                xz_dim=(self.n_nu * self.nu_features),
+                ctxt_dim=self.embed_net.outp_dim,
+                **flow_conf,
+            ),
+            distributions.StandardNormal([self.n_nu * self.nu_features]),
+        )
+
+        # Check to see if the network has any bayesian layers
+        self.do_bayesian = contains_bayesian_layers(self)
+
+    def get_flow_ctxt(
+        self, misc: T.Tensor, met: T.Tensor, lep: T.Tensor, jet: T.Tensor
+    ) -> tuple:
+        """Gets the context tensor for the flow using the FF components of the
+        net."""
+
+        # Make a mask for the input jets based on zero padding
+        jet_mask = T.any(jet != 0, dim=-1)
+
+        # Pass the inputs through the normalisation layers
+        misc = self.misc_normaliser(misc)
+        met = self.met_normaliser(met)
+        lep = self.lep_normaliser(lep)
+        jet = self.jet_normaliser(jet, jet_mask)
+
+        # Pass each of the particles through the embedding networks
+        met = self.met_embedder(met)
+        lep = self.lep_embedder(lep)
+        jet = self.jet_embedder(jet)
+
+        # Combine them all into a single tensor, make the lep on top!
+        combined = T.concat([lep, met.unsqueeze(1), jet], dim=1)
+
+        # Get a mask for all the elements
+        mask = T.concat(
+            [
+                T.full((len(met), self.n_lep + 1), True, device=self.device),
+                jet_mask,
+            ],
+            dim=-1,
+        )
+
+        # Pass the combined tensor through the transformer
+        output = self.transformer(
+            x=combined,
+            mask=mask,
+            ctxt=misc,
+        )
+
+        # Get the final level encoded tokens from the leptons
+        encoded_leps = output[:, : self.n_lep]
+        encoded_leps = T.flatten(encoded_leps, start_dim=1)
+
+        # Pass through final embedding and return
+        return self.embed_net(encoded_leps)
