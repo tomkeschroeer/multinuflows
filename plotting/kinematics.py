@@ -75,10 +75,10 @@ def plot_reconstructions(
     # Use dotmaps they are much easier
     plot_info = [DotMap(**d) for d in plot_info]
     for info in plot_info:
-        print(info.name)
 
         # Plot the neutrino kinematics for each variable
         for part in particles:
+            print(f"{part}: {info.name}")
 
             # Plot the kinematics
             plot_multi_hists_2(
@@ -94,8 +94,27 @@ def plot_reconstructions(
                 **info.plt_config,
             )
 
-            # Plot the ratio to truth profiles
+            # Also plot the delta to truth
             tru_data = getattr(neutrino_list[0][part][mask], info.name)
+            rec_list = [
+                getattr(nu[part][mask], info.name) - tru_data
+                for nu in neutrino_list[1:]
+            ]
+
+            plot_multi_hists_2(
+                data_list=rec_list,
+                data_labels=[nu.label for nu in neutrino_list[1:]],
+                col_labels="Rec - " + info.label + "Truth " + info.label,
+                path=plot_dir / f"{part}_{info.name}_resid.png",
+                do_err=True,
+                bins=50,
+                do_ratio_to_first=False,
+                hist_kwargs=[nu.hist_kwargs for nu in neutrino_list[1:]],
+                err_kwargs=[nu.err_kwargs for nu in neutrino_list[1:]],
+                **info.plt_config,
+            )
+
+            # Plot the ratio to truth profiles
             rec_list = [getattr(nu[part][mask], info.name) for nu in neutrino_list]
             rec_list = [rec - tru_data for rec in rec_list]
             tru_list = [np.repeat(tru_data, rec.shape[-2], -2) for rec in rec_list]

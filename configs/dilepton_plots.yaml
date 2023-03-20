@@ -12,7 +12,7 @@ data_file: events_0_selected.h5
 plot_dir: /home/users/l/leighm/nuflows/plots
 both_bs: True
 two_bjets: True
-nu_w_sol: 2 # 0=no selection, 1=needs solution, 2=no solution
+nu_w_sol: 1 # 0=no selection, 1=needs solution, 2=no solution
 
 do_nu_plots: True
 do_W_plots: True
@@ -25,7 +25,7 @@ neutrino_list:
   label: $\nu$-weighting
   n_samples: 1
   use_mode: False
-  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting_nojetsmear
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting
   hist_kwargs:
     color: r
 # - name: dilepton_test
@@ -43,12 +43,20 @@ neutrino_list:
 #   hist_kwargs:
 #     color: g
 - name: transformer_test
-  label: $\nu$-Flow Transformer
+  label: Transformer XAttn
   n_samples: 256
   use_mode: False
   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_test
   hist_kwargs:
     color: b
+- name: transformer_encoder
+  label: Transformer Encoder
+  n_samples: 256
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/2023-03-18_04-55-22-353826
+  hist_kwargs:
+    color: g
+
 # - name: dilepton_test_mode
 #   label: "" #$\nu$-Flow Mode
 #   n_samples: 256

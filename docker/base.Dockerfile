@@ -19,7 +19,8 @@ RUN apt-get -y install \
     graphviz \
     sudo \
     h5utils \
-    vim
+    vim \
+    cuda
 
 # Update python pip
 RUN python -m pip install --upgrade pip
