@@ -22,8 +22,8 @@ RUN apt-get -y install \
     vim \
 
 # Install cuda for pykeops
-wget https://developer.download.nvidia.com/compute/cuda/12.1.0/local_installers/cuda_12.1.0_530.30.02_linux.run
-sudo sh cuda_12.1.0_530.30.02_linux.run
+RUN wget https://developer.download.nvidia.com/compute/cuda/12.1.0/local_installers/cuda_12.1.0_530.30.02_linux.run
+RUN sudo sh cuda_12.1.0_530.30.02_linux.run
 
 # Update python pip
 RUN python -m pip install --upgrade pip
