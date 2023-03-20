@@ -21,9 +21,6 @@ RUN apt-get -y install \
     h5utils \
     vim
 
-# Install cuda for pykeops
-RUN wget https://developer.download.nvidia.com/compute/cuda/12.1.0/local_installers/cuda_12.1.0_530.30.02_linux.run
-RUN sudo sh cuda_12.1.0_530.30.02_linux.run
 
 # Update python pip
 RUN python -m pip install --upgrade pip
@@ -32,3 +29,6 @@ RUN python -m pip --version
 # Install dependencies
 COPY requirements.txt .
 RUN python -m pip install --upgrade -r requirements.txt
+
+# Add path to cuda for pykeops
+RUN export CUDA_PATH=/opt/conda/

@@ -24,7 +24,7 @@ scikit-hep
 pandas
 tables
 h5py
-# pykeops # Dont know why thats here
+pykeops
 
 # other
 black
