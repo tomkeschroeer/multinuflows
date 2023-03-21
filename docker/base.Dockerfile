@@ -1,5 +1,5 @@
 # Load the base pytorch image
-FROM pytorch/pytorch:1.13.1-cuda11.6-cudnn8-runtime
+FROM pytorch/pytorch:2.0.0-cuda11.7-cudnn8-devel
 
 # Local arguments and envs
 ENV LANG C.UTF-8
