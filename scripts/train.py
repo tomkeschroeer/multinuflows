@@ -19,9 +19,11 @@ from mattstools.mattstools.hydra_utils import (
 log = logging.getLogger(__name__)
 
 
-@hydra.main(version_base=None, config_path=root / "configs", config_name="train.yaml")
+@hydra.main(
+    version_base=None, config_path=str(root / "configs"), config_name="train.yaml"
+)
 def main(cfg: DictConfig) -> None:
-    # Check if the original config should be reloaded and print
+    log.info("Setting up full job config")
     if cfg.full_resume:
         cfg = reload_original_config(cfg)
     print_config(cfg)
@@ -53,9 +55,8 @@ def main(cfg: DictConfig) -> None:
     log.info("Saving config so job can be resumed")
     save_config(cfg)
 
-    if cfg.train:
-        log.info("Starting training!")
-        trainer.fit(model, datamodule, ckpt_path=cfg.ckpt_path)
+    log.info("Starting training!")
+    trainer.fit(model, datamodule, ckpt_path=cfg.ckpt_path)
 
 
 if __name__ == "__main__":

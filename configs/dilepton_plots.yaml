@@ -1,0 +1,400 @@
+hydra:
+  output_subdir: null
+  run:
+    dir: .
+
+linspace: &linspace
+  _target_: numpy.linspace
+  _partial_: true
+
+data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep
+data_file: events_0_selected.h5
+plot_dir: /home/users/l/leighm/nuflows/plots
+both_bs: True
+two_bjets: True
+nu_w_sol: 1 # 0=no selection, 1=needs solution, 2=no solution
+
+do_nu_plots: True
+do_W_plots: True
+do_top_plots: True
+do_ttbar_plots: True
+do_extra_plots: False
+
+neutrino_list:
+- name: nu_weighting
+  label: $\nu$-weighting
+  n_samples: 1
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting
+  hist_kwargs:
+    color: r
+# - name: dilepton_test
+#   label: $\nu$-Flow
+#   n_samples: 256
+#   use_mode: False
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
+#   hist_kwargs:
+#     color: r
+# - name: double_test
+#   label: $\nu$-Flow DoubleDS
+#   n_samples: 256
+#   use_mode: False
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/double_test
+#   hist_kwargs:
+#     color: g
+- name: transformer_test
+  label: Transformer XAttn
+  n_samples: 256
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_test
+  hist_kwargs:
+    color: b
+- name: transformer_encoder
+  label: Transformer Encoder
+  n_samples: 256
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/2023-03-18_04-55-22-353826
+  hist_kwargs:
+    color: g
+
+# - name: dilepton_test_mode
+#   label: "" #$\nu$-Flow Mode
+#   n_samples: 256
+#   use_mode: True
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
+#   hist_kwargs:
+#     color: r
+#     linestyle: --
+# - name: double_test_mode
+#   label: "" #$\nu$-Flow DoubleDS Mode
+#   n_samples: 256
+#   use_mode: True
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/double_test
+#   hist_kwargs:
+#     color: g
+#     linestyle: --
+# - name: transformer_test_mode
+#   label: "" #$\nu$-Flow Transformer Mode
+#   n_samples: 256
+#   use_mode: True
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_test
+#   hist_kwargs:
+#     color: b
+#     linestyle: --
+
+nu_plots:
+- name: px
+  label: $p_x^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -350
+    stop: 350
+    num: 30
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -350
+    stop: 350
+    num: 30
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -800
+    stop: 800
+    num: 30
+  plt_config:
+    logy: True
+- name: E
+  label: $E^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 600
+    num: 30
+  plt_config:
+    logy: True
+- name: pt
+  label: $p_\mathrm{T}^{\nu}$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 400
+    num: 30
+  plt_config:
+    logy: True
+- name: eta
+  label: $\eta^{\nu}$
+  bins:
+    <<: *linspace
+    start: -6
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: phi
+  label: $\phi^{\nu}$
+  bins:
+    <<: *linspace
+    start: -3.2
+    stop: 3.2
+    num: 30
+  plt_config:
+    logy: True
+
+
+w_plots:
+- name: px
+  label: $p_x^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -350
+    stop: 350
+    num: 30
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -350
+    stop: 350
+    num: 30
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: -1000
+    stop: 1000
+    num: 30
+  plt_config:
+    logy: True
+- name: E
+  label: $E^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 1200
+    num: 30
+  plt_config:
+    logy: True
+- name: m
+  label: $m_W$ [GeV]
+  bins:
+    <<: *linspace
+    start: 50
+    stop: 110
+    num: 30
+  plt_config:
+    logy: True
+- name: pt
+  label: $p_\mathrm{T}^W$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 600
+    num: 30
+  plt_config:
+    logy: True
+- name: eta
+  label: $\eta^W$
+  bins:
+    <<: *linspace
+    start: -6
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: phi
+  label: $\phi^W$
+  bins:
+    <<: *linspace
+    start: -3.2
+    stop: 3.2
+    num: 30
+  plt_config:
+    logy: True
+
+top_plots:
+- name: px
+  label: $p_x^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 30
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 30
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: -1200
+    stop: 1200
+    num: 30
+  plt_config:
+    logy: True
+- name: E
+  label: $E^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 200
+    stop: 2000
+    num: 30
+  plt_config:
+    logy: True
+- name: m
+  label: $m_t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 100
+    stop: 240
+    num: 30
+  plt_config:
+    logy: False
+- name: pt
+  label: $p_\mathrm{T}^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 600
+    num: 30
+  plt_config:
+    logy: True
+- name: eta
+  label: $\eta^t$
+  bins:
+    <<: *linspace
+    start: -6
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: phi
+  label: $\phi^t$
+  bins:
+    <<: *linspace
+    start: -3.2
+    stop: 3.2
+    num: 30
+  plt_config:
+    logy: True
+
+ttbar_plots:
+- name: px
+  label: $p_x^{t\bar t}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 30
+  plt_config:
+    logy: True
+- name: py
+  label: $p_y^{t\bar t}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -500
+    stop: 500
+    num: 30
+  plt_config:
+    logy: True
+- name: pz
+  label: $p_y^{t\bar t}$ [GeV]
+  bins:
+    <<: *linspace
+    start: -1000
+    stop: 1000
+    num: 30
+  plt_config:
+    logy: True
+- name: E
+  label: $E^{t\bar t}$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 1500
+    num: 30
+  plt_config:
+    logy: True
+- name: m
+  label: $m_{t\bar t}$ [GeV]
+  bins:
+    <<: *linspace
+    start: 300
+    stop: 1000
+    num: 30
+  plt_config:
+    logy: False
+- name: pt
+  label: $p_\mathrm{T}^t$ [GeV]
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 150
+    num: 30
+  plt_config:
+    logy: True
+- name: eta
+  label: $\eta^{t\bar t}$
+  bins:
+    <<: *linspace
+    start: -6
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: phi
+  label: $\phi^{t\bar t}$
+  bins:
+    <<: *linspace
+    start: -3.2
+    stop: 3.2
+    num: 30
+  plt_config:
+    logy: True
+
+extra_plots:
+- name: nu_del_eta
+  label: $|\eta^{\nu}-\eta^{\bar\nu}|$
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: W_del_eta
+  label: $|\eta^{\nu}-\eta^{\bar\nu}|$
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True
+- name: top_del_eta
+  label: $|\eta^{\nu}-\eta^{\bar\nu}|$
+  bins:
+    <<: *linspace
+    start: 0
+    stop: 6
+    num: 30
+  plt_config:
+    logy: True

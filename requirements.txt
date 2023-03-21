@@ -3,8 +3,8 @@ torch
 torchvision
 pytorch-lightning
 torchmetrics
-mattstools
 geomloss
+wandb
 
 # hydra
 hydra-core
