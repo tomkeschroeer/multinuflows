@@ -21,6 +21,9 @@ RUN apt-get -y install \
     h5utils \
     vim
 
+# Install root using conda (only available on onda forge)
+RUN conda config --set channel_priority strict
+RUN conda install root -c conda-forge
 
 # Update python pip
 RUN python -m pip install --upgrade pip

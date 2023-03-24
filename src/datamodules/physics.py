@@ -175,6 +175,11 @@ class Mom4Vec:
         """Shorthand for mass."""
         return self.mass
 
+    @property
+    def beta(self) -> np.ndarray | T.Tensor:
+        """Return the beta value."""
+        return self.mass
+
     def __len__(self):
         return len(self.mom)
 

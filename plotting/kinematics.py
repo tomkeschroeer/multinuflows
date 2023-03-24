@@ -94,7 +94,7 @@ def plot_reconstructions(
                 **info.plt_config,
             )
 
-            # Also plot the delta to truth
+            # Also plot the residuals (delta to truth)
             tru_data = getattr(neutrino_list[0][part][mask], info.name)
             rec_list = [
                 getattr(nu[part][mask], info.name) - tru_data
@@ -243,8 +243,10 @@ def main(cfg: DictConfig) -> None:
     mask = np.full(len(file_data.MET), True)
     if cfg.both_bs:
         mask = mask & file_data.has_both_bs
+        print(f"Sel events which have both quarks: {mask.sum()/len(mask)}")
     if cfg.two_bjets:
         mask = mask & file_data.at_least_two_bjets
+        print(f"Sel events which have two btagged jets: {mask.sum()/len(mask)}")
     if cfg.nu_w_sol:
         is_nu_w = [nu.name == "nu_weighting" for nu in neutrino_list]
         if np.any(is_nu_w):
@@ -254,9 +256,11 @@ def main(cfg: DictConfig) -> None:
         has_nuw = np.squeeze(neutrino_list[nuw_idx].log_probs) != 0
         if cfg.nu_w_sol == 1:
             mask = mask & has_nuw
+            print(f"Sel events which have a NW solution: {mask.sum()/len(mask)}")
         else:
             mask = mask & (~has_nuw)
             del neutrino_list[nuw_idx]  # Remove neutrino weighting
+            print(f"Sel events which have no NW solution: {mask.sum()/len(mask)}")
 
     # Create the plotting folder
     name = f"bquark_{cfg.both_bs}_bjet_{cfg.two_bjets}_nuw_{cfg.nu_w_sol}"
