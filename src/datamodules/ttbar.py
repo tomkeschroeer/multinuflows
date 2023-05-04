@@ -76,7 +76,6 @@ class NuRegData(Dataset):
 
                 # Fill the group_data dictionary using the group_names to get variables
                 for dataset in self.data.keys():
-
                     # The misc data is actually a collection of datasets
                     if dataset == "misc":
                         new_lists = [table[ds] for ds in self.variables[dataset]]
@@ -98,7 +97,6 @@ class NuRegData(Dataset):
         # Convert to specified coordinates
         log.info("Converting variable coordinates")
         for key in self.data:
-
             # Get the new variable names based on type
             if key in ["leptons", "MET", "partons"]:
                 new_vars = self.lep_vars
@@ -152,7 +150,6 @@ class NuRegData(Dataset):
 
         scalers = {}
         for key, data in self.data.items():
-
             scalers[key] = get_scaler(self.scaler_nm)
 
             # Jet data must be masked

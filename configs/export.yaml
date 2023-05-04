@@ -5,10 +5,11 @@ defaults:
   - _self_
 
 data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep/
+# data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/
 
 datasets:
- - events_0_selected.h5
+ - madgraph_test.h5
 
 project_name: nu_flows
-network_name: 2023-03-18_04-55-22-353826 #double_test #transformer_test #dilepton_test
+network_name: transformer_madgraph #2023-03-18_04-55-22-353826 #double_test #transformer_test #dilepton_test
 batch_size: 512

@@ -19,6 +19,7 @@ class Mom4Vec:
         data: np.ndarray | T.Tensor,
         oth: None | np.ndarray | T.Tensor = None,
         is_cartesian: bool = True,
+        final_is_mass: bool = False,
         n_mom: int | None = None,
     ) -> None:
         """
@@ -27,8 +28,11 @@ class Mom4Vec:
             oth: Other data which is not used as part of the momentum
         kwargs:
             is_cartesian: If the data provided is wrt cartesian coordinates
-                True:  self.mom = [px, py, px, E]
-                False: self.mom = [pt, eta, phi, E]
+                True:  self.mom = [px, py, px, E or M]
+                False: self.mom = [pt, eta, phi, E or M]
+            final_is_mass:
+                If true then the 4th variable in the tensor is taken to be mass instead
+                of energy
             n_mom: How many variables in the list refer to momentum
                 If none it infers from the shape
         """
@@ -57,7 +61,14 @@ class Mom4Vec:
 
         # Fill in the momentum array
         if n_mom == 4:
-            self.mom = data[..., :4]
+            self.mom = data[..., :4].clone() if self.is_tensor else data[..., :4].copy()
+            if final_is_mass:
+                self.mom[..., 3:4] = (
+                    T.sqrt(self.p3_mag**2 + self.mom[..., 3:4] ** 2)
+                    if self.is_tensor
+                    else np.sqrt(self.p3_mag**2 + self.mom[..., 3:4] ** 2)
+                )
+
         elif n_mom == 3:
             self.mom[..., :3] = data[..., :3]
             self.set_massless_energy()
@@ -158,6 +169,11 @@ class Mom4Vec:
         return self.energy
 
     @property
+    def theta(self) -> np.ndarray | T.Tensor:
+        """Shorthand for energy."""
+        return 2 * np.arctan(np.exp(-self.eta))
+
+    @property
     def mass(self) -> np.ndarray | T.Tensor:
         """Return the mass using the m2=E2-p2."""
         if self.is_cartesian:
@@ -176,9 +192,19 @@ class Mom4Vec:
         return self.mass
 
     @property
+    def m2(self) -> np.ndarray | T.Tensor:
+        """Shorthand for mass squared."""
+        return self.mass**2
+
+    @property
     def beta(self) -> np.ndarray | T.Tensor:
         """Return the beta value."""
-        return self.mass
+        return self.p3_mag / self.E
+
+    @property
+    def rapidity(self) -> np.ndarray | T.Tensor:
+        """Return the beta value."""
+        return np.log((self.E + self.pz) / (self.E - self.pz)) / 2
 
     def __len__(self):
         return len(self.mom)
@@ -240,9 +266,8 @@ class Mom4Vec:
             pz = self.pz * a
             m = self.m
             E = np.sqrt(np.abs(m**2 - (px**2 + py**2 + pz**2)))
-            oth = self.oth
-            mom = np.concatenate([px, py, pz, E, oth], axis=-1)
-            return Mom4Vec(mom)
+            mom = np.concatenate([px, py, pz, E], axis=-1)
+            return Mom4Vec(mom, oth=self.oth)
 
         # Lotentz dot product
         if isinstance(a, Mom4Vec):
@@ -259,6 +284,10 @@ class Mom4Vec:
 
     def __repr__(self) -> str:
         return f"Mom4Vec({self.mom.shape})"
+
+
+def delR(x: Mom4Vec, y: Mom4Vec) -> np.ndarray:
+    return np.sqrt((x.eta - y.eta) ** 2 + (x.phi - y.phi) ** 2)
 
 
 def change_from_ptetaphiE(

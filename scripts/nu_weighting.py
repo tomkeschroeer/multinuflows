@@ -104,12 +104,13 @@ def get_jet_smear_width(jet_pt: float) -> float:
 
 def main() -> None:
     output_dir = (
-        "/home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting/"
+        "/home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting_py8/"
     )
-    data_dir = "/srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep/"
+    # data_dir = "/srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep/"
+    data_dir = "/srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/"
     dataset = "events_0_selected.h5"
-    do_jet_smearing = True
-    n_jet_smears = 5
+    do_jet_smearing = False
+    n_jet_smears = 1
     sigma_met = 25
     w_mass = 80.38
     nu_eta_steps = np.linspace(-5, 5, 51)
@@ -124,7 +125,6 @@ def main() -> None:
     neutrinos = []
     weights = []
     for idx in tqdm(range(num_events)):
-
         # Initialise the starting neutrinos and their weight
         max_weight = 0
         best_neutrinos = np.zeros((2, 3))
@@ -144,6 +144,8 @@ def main() -> None:
         jet_B = file_data.jets[idx][:, is_btagged][:, 1]
 
         # Apply levels of gaussian smearing
+        if not do_jet_smearing:
+            n_jet_smears = 1
         for s in range(n_jet_smears):
             if do_jet_smearing:
                 smear_A = random.gauss(1, get_jet_smear_width(jet_A.pt))

@@ -62,4 +62,4 @@ sched_conf:
   lightning:
     monitor: valid/total_loss
     interval: step
-    frequency: 10
+    frequency: 1

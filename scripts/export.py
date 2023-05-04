@@ -30,7 +30,6 @@ def main(cfg: DictConfig) -> None:
 
     # Cycle through the datasets and create the dataloader
     for dataset in cfg.datasets:
-
         log.info(f"Instantiating the data module for {dataset}")
         orig_cfg.datamodule.test_conf.data_dir = cfg.data_dir
         orig_cfg.datamodule.test_conf.file_list = [dataset]

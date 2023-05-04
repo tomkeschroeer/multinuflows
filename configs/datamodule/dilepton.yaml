@@ -1,5 +1,5 @@
 _target_: src.datamodules.dilepton.DileptonDataModule
-
+#940605
 train_conf:
   data_dir: ${paths.data_dir}
   file_list:
@@ -7,6 +7,11 @@ train_conf:
   - events_2_selected.h5
   - events_3_selected.h5
   - events_4_selected.h5
+  # - events_5_selected.h5
+  # - events_6_selected.h5
+  # - events_7_selected.h5
+  # - events_8_selected.h5
+  # - events_9_selected.h5
   met_kins: px,py
   lep_kins: px,py,pz,log_energy
   jet_kins: px,py,pz,log_energy

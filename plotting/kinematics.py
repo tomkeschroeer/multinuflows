@@ -7,7 +7,6 @@ from pathlib import Path
 import h5py
 import hydra
 import numpy as np
-import numpy.lib.recfunctions as rf
 from dotmap import DotMap
 from hydra.utils import instantiate
 from omegaconf import DictConfig
@@ -18,27 +17,43 @@ from mattstools.mattstools.plotting import (
     plot_profiles,
 )
 from src.datamodules.physics import Mom4Vec
+from src.unfolding import plot_unfolding_errors, two_level_unfolding_matrix
+from src.utils import read_dilepton_file
 
 
 def get_var(nu_dict: DotMap, var_key: str):
+    # Otherwise look for predefined outputs
+    if var_key == "nu_del_R":
+        return np.sqrt(
+            (nu_dict.nu.eta - nu_dict.anti_nu.eta) ** 2
+            + (nu_dict.nu.phi - nu_dict.anti_nu.phi) ** 2
+        )
     if var_key == "nu_del_eta":
         return np.abs(nu_dict.nu.eta - nu_dict.anti_nu.eta)
     if var_key == "W_del_eta":
         return np.abs(nu_dict.W_plus.eta - nu_dict.W_minus.eta)
     if var_key == "top_del_eta":
         return np.abs(nu_dict.top.eta - nu_dict.anti_top.eta)
+    if var_key == "nu_del_phi":
+        return np.abs(nu_dict.nu.phi - nu_dict.anti_nu.phi)
+    if var_key == "W_del_phi":
+        return np.abs(nu_dict.W_plus.phi - nu_dict.W_minus.phi)
+    if var_key == "top_del_phi":
+        return np.abs(nu_dict.top.phi - nu_dict.anti_top.phi)
     raise ValueError("Unknown variable: ", var_key)
 
 
-def plot_extra_vars(neutrino_list: list, plot_info: list, plot_dir: Path) -> None:
+def plot_extra_vars(
+    neutrino_list: list, plot_info: list, plot_dir: Path, mask: np.ndarray
+) -> None:
     # Use dotmaps they are much easier
     plot_info = [DotMap(**d) for d in plot_info]
     for info in plot_info:
         plot_multi_hists_2(
-            data_list=[get_var(nu, info.name) for nu in neutrino_list],
+            data_list=[get_var(nu, info.name)[mask] for nu in neutrino_list],
             data_labels=[nu.label for nu in neutrino_list],
             col_labels=info.label,
-            path=plot_dir / f"{info.name}.png",
+            path=plot_dir / f"{info.name}.pdf",
             do_err=True,
             bins=info.bins,
             do_ratio_to_first=True,
@@ -46,22 +61,6 @@ def plot_extra_vars(neutrino_list: list, plot_info: list, plot_dir: Path) -> Non
             err_kwargs=[nu.err_kwargs for nu in neutrino_list],
             **info.plt_config,
         )
-
-        # # Plot the correlation plots
-        # for nu in neutrino_list:
-        #     # Repeat the tru_data for the multi sampled methods
-        #     tru_data = getattr(neutrino_list[0][part], info.name)
-        #     rec_data = getattr(nu[part], info.name)
-        #     tru_data = np.repeat(tru_data, rec_data.shape[-2], -2)
-
-        #     plot_corr_heatmaps(
-        #         x_vals=tru_data,
-        #         y_vals=rec_data,
-        #         xlabel=neutrino_list[0].label + " " + info.label,
-        #         ylabel=nu.label + " " + info.label,
-        #         bins=info.bins,
-        #         path=plot_dir / f"{part}_{info.name}_{nu.name}.png",
-        #     )
 
 
 def plot_reconstructions(
@@ -71,11 +70,9 @@ def plot_reconstructions(
     plot_dir: Path,
     mask: np.ndarray,
 ) -> None:
-
     # Use dotmaps they are much easier
     plot_info = [DotMap(**d) for d in plot_info]
     for info in plot_info:
-
         # Plot the neutrino kinematics for each variable
         for part in particles:
             print(f"{part}: {info.name}")
@@ -85,7 +82,7 @@ def plot_reconstructions(
                 data_list=[getattr(nu[part][mask], info.name) for nu in neutrino_list],
                 data_labels=[nu.label for nu in neutrino_list],
                 col_labels=info.label,
-                path=plot_dir / f"{part}_{info.name}.png",
+                path=plot_dir / f"{part}_{info.name}.pdf",
                 do_err=True,
                 bins=info.bins,
                 do_ratio_to_first=True,
@@ -104,8 +101,8 @@ def plot_reconstructions(
             plot_multi_hists_2(
                 data_list=rec_list,
                 data_labels=[nu.label for nu in neutrino_list[1:]],
-                col_labels="Rec - " + info.label + "Truth " + info.label,
-                path=plot_dir / f"{part}_{info.name}_resid.png",
+                col_labels="Rec - Truth " + info.label,
+                path=plot_dir / f"{part}_{info.name}_resid.pdf",
                 do_err=True,
                 bins=50,
                 do_ratio_to_first=False,
@@ -116,7 +113,7 @@ def plot_reconstructions(
 
             # Plot the ratio to truth profiles
             rec_list = [getattr(nu[part][mask], info.name) for nu in neutrino_list]
-            rec_list = [rec - tru_data for rec in rec_list]
+            rec_list = [np.sqrt((rec - tru_data) ** 2) for rec in rec_list]
             tru_list = [np.repeat(tru_data, rec.shape[-2], -2) for rec in rec_list]
             rec_list = [rec.flatten() for rec in rec_list]
             tru_list = [tru.flatten() for tru in tru_list]
@@ -125,12 +122,12 @@ def plot_reconstructions(
                 x_list=tru_list,
                 y_list=rec_list,
                 data_labels=[nu.label for nu in neutrino_list],
-                ylabel="Rec - Truth",
+                ylabel=r"$\sqrt{(\mathrm{Rec} - \mathrm{Truth})^2}$",
                 xlabel=f"Truth {info.label}",
                 bins=info.bins(),
                 hist_kwargs=[nu.hist_kwargs for nu in neutrino_list],
                 err_kwargs=[nu.err_kwargs for nu in neutrino_list],
-                path=plot_dir / f"{part}_{info.name}_profile.png",
+                path=plot_dir / f"{part}_{info.name}_profile.pdf",
             )
 
             # Plot the correlation plots
@@ -148,50 +145,8 @@ def plot_reconstructions(
                     xlabel=neutrino_list[0].label + " " + info.label,
                     ylabel=nu.label + " " + info.label,
                     bins=info.bins,
-                    path=plot_dir / f"{part}_{info.name}_{nu.name}.png",
+                    path=plot_dir / f"{part}_{info.name}_{nu.name}.pdf",
                 )
-
-
-def read_dilepton_file(file_path: Path) -> DotMap:
-    """Reads in data from an HDF file, returning the collection of information
-    as a DotMap object."""
-
-    # Read the delphes table as a dotmap object
-    file_data = DotMap()
-    with h5py.File(file_path, "r") as f:
-        table = f["delphes"]
-        for key in table.keys():
-            try:
-                file_data[key] = rf.structured_to_unstructured(table[key][:])
-            except Exception:
-                file_data[key] = table[key][:]
-
-            # Neutrinos has superfluous PDGID at the front which must be removed
-            # They also don't have energy!
-            if key == "neutrinos":
-                file_data[key] = file_data[key][..., 1:4]
-
-            # Leptons need to be ordered particle/antiparticle just like neutrino
-            if key == "leptons":
-                order = np.argsort(file_data[key][..., -2])  # orders by charge
-                order = np.expand_dims(order, -1)
-                file_data[key] = np.take_along_axis(file_data[key], order, axis=1)
-
-    # Change the particle entries to 4 vector objects
-    for key in ["MET", "neutrinos", "leptons", "jets"]:
-        if key in list(file_data.keys()):
-            file_data[key] = Mom4Vec(file_data[key], is_cartesian=False)
-            file_data[key].to_cartesian()
-
-    # Count the number of b quarks matched to the jets in the data
-    has_b = (file_data.jets_indices == 0).sum(axis=-1).astype("bool")
-    has_bbar = (file_data.jets_indices == 1).sum(axis=-1).astype("bool")
-    file_data.has_both_bs = has_b & has_bbar
-
-    # Count the number of btagged jets
-    file_data.at_least_two_bjets = file_data.jets.oth.sum(axis=(-1, -2)) >= 2
-
-    return file_data
 
 
 @hydra.main(
@@ -228,7 +183,7 @@ def main(cfg: DictConfig) -> None:
         DotMap(
             {
                 "name": "truth_nu",
-                "label": "truth",
+                "label": r"$\nu$-Truth",
                 "n_samples": 1,
                 "path": "",
                 "nu": Mom4Vec(file_data.neutrinos.mom[:, None, 0, :]),
@@ -239,7 +194,7 @@ def main(cfg: DictConfig) -> None:
         ),
     )
 
-    # Build the mask from the three tiers
+    # Build the mask from the four tiers
     mask = np.full(len(file_data.MET), True)
     if cfg.both_bs:
         mask = mask & file_data.has_both_bs
@@ -261,9 +216,23 @@ def main(cfg: DictConfig) -> None:
             mask = mask & (~has_nuw)
             del neutrino_list[nuw_idx]  # Remove neutrino weighting
             print(f"Sel events which have no NW solution: {mask.sum()/len(mask)}")
+    if cfg.ellipse_sol:
+        is_ellipse = [nu.name == "nu_ellipse" for nu in neutrino_list]
+        if np.any(is_ellipse):
+            nue_idx = np.argmax(is_ellipse)
+        else:
+            raise ValueError("Can't make a selection on neutrino ellipse method!")
+        has_nue = np.sum(neutrino_list[nue_idx].log_probs, axis=-1) > 0
+        if cfg.ellipse_sol == 1:
+            mask = mask & has_nue
+            print(f"Sel events which have an Ellipse solution: {mask.sum()/len(mask)}")
+        else:
+            mask = mask & (~has_nue)
+            del neutrino_list[nue_idx]  # Remove neutrino weighting
+            print(f"Sel events which have no Ellipse solution: {mask.sum()/len(mask)}")
 
     # Create the plotting folder
-    name = f"bquark_{cfg.both_bs}_bjet_{cfg.two_bjets}_nuw_{cfg.nu_w_sol}"
+    name = f"bquark_{cfg.both_bs}_bjet_{cfg.two_bjets}_nuw_{cfg.nu_w_sol}_nue_{cfg.ellipse_sol}"
     plot_dir = Path(cfg.plot_dir, name)
     plot_dir.mkdir(parents=True, exist_ok=True)
 
@@ -301,7 +270,6 @@ def main(cfg: DictConfig) -> None:
     # Create the top quarks for each of the neutrinos using the correct assoc
     if cfg.both_bs:
         for part in ["nu", "anti_nu"]:
-
             # Pull out the appropriate bjet from the file
             b_idx = 0 if part == "nu" else 1
             b_loc = file_data.jets_indices == b_idx
@@ -347,6 +315,54 @@ def main(cfg: DictConfig) -> None:
             plot_dir,
             mask,
         )
+
+    # Plot the unfolding matrix
+    if cfg.do_unfolding:
+        # Plot will be done seperately for each neutrino definition
+        outer_bins = [0, 400, 500, 900, 99999]
+        for nu in neutrino_list:
+
+            nu.ttbarrap_mttbar = two_level_unfolding_matrix(
+                nu,
+                file_data,
+                inner_var="ttbar_rapidity",
+                outer_bins=outer_bins,
+                inner_bins=[-999, -1, 0, 1, 999],
+                plot_dir=plot_dir,
+            )
+
+            nu.ttbarpt_mttbar = two_level_unfolding_matrix(
+                nu,
+                file_data,
+                inner_var="ttbar_pt",
+                outer_bins=outer_bins,
+                inner_bins=[0, 70, 140, 200, 99999],
+                plot_dir=plot_dir,
+            )
+
+            nu.toppt_mttbar = two_level_unfolding_matrix(
+                nu,
+                file_data,
+                inner_var="top_pt",
+                outer_bins=outer_bins,
+                inner_bins=[0, 75, 125, 175, 99999],
+                plot_dir=plot_dir,
+            )
+
+            nu.dellepphi_mttbar = two_level_unfolding_matrix(
+                nu,
+                file_data,
+                inner_var="lep_delphi",
+                outer_bins=outer_bins,
+                inner_bins=[0, 0.2, 0.4, 0.6, 0.8, 1],
+                plot_dir=plot_dir,
+            )
+
+        # Plot the errors relative to truth
+        plot_unfolding_errors(neutrino_list, "ttbarrap_mttbar", plot_dir)
+        # plot_unfolding_errors(neutrino_list, "ttbarpt_mttbar", plot_dir)
+        # plot_unfolding_errors(neutrino_list, "toppt_mttbar", plot_dir)
+        # plot_unfolding_errors(neutrino_list, "dellepphi_mttbar", plot_dir)
 
 
 if __name__ == "__main__":

@@ -99,19 +99,26 @@ def intersections_ellipses(A, B, returnLines=False):
     return (points, lines) if returnLines else points
 
 
+def CosTheta(v1, v2) -> float:
+    dot = v1.px * v2.px + v1.py * v2.py + v1.pz * v2.pz
+    m1 = math.sqrt(v1.px**2 + v1.py**2 + v1.pz**2)
+    m2 = math.sqrt(v2.px**2 + v2.py**2 + v2.pz**2)
+    return dot / (m1 * m2)
+
+
 class nuSolutionSet:
     """Definitions for nu analytic solution, t->b,mu,nu."""
 
     def __init__(self, b, mu, mW2=mW**2, mT2=mT**2, mN2=mN**2):  # Lorentz Vectors
-        c = np.dot(b, mu) / np.linalg.norm(b) / np.linalg.norm(mu)
-        s = math.sqrt(1 - c**2)
+        c = CosTheta(b, mu)
+        s = np.sqrt(1 - c**2)
 
-        x0p = -(mT2 - mW2 - b.M2()) / (2 * b.E())
-        x0 = -(mW2 - mu.M2() - mN2) / (2 * mu.E())
+        x0p = -(mT2 - mW2 - b.m2) / (2 * b.E)
+        x0 = -(mW2 - mu.m2 - mN2) / (2 * mu.E)
 
-        Bb, Bm = b.Beta(), mu.Beta()
+        Bb, Bm = b.beta, mu.beta
 
-        Sx = (x0 * Bm - mu.P() * (1 - Bm**2)) / Bm**2
+        Sx = (x0 * Bm - mu.p3_mag * (1 - Bm**2)) / Bm**2
         Sy = (x0p / Bb - c * Sx) / s
 
         w = (Bm / Bb - c) / s
@@ -122,11 +129,13 @@ class nuSolutionSet:
         x1 = Sx - (Sx + w * Sy) / Om2
         y1 = Sy - (Sx + w * Sy) * w / Om2
         Z2 = x1**2 * Om2 - (Sy - w * Sx) ** 2 - (mW2 - x0**2 - eps2)
-        Z = math.sqrt(max(0, Z2))
+        Z = np.sqrt(np.clip(Z2, 0, None))
+
+        self.b = b
+        self.mu = mu
+        self.mT2 = mT2
 
         for item in [
-            "b",
-            "mu",
             "c",
             "s",
             "x0",
@@ -140,9 +149,8 @@ class nuSolutionSet:
             "Z",
             "Om2",
             "eps2",
-            "mW2",
         ]:
-            setattr(self, item, eval(item))
+            setattr(self, item, eval(item).item())
 
     @property
     def K(self):
@@ -162,7 +170,7 @@ class nuSolutionSet:
 
         constraint on W momentum: ellipsoid
         """
-        B2 = self.mu.Beta() ** 2
+        B2 = self.mu.beta**2
         SxB2 = self.Sx * B2
         F = self.mW2 - self.x0**2 - self.eps2
         return np.array(
@@ -175,7 +183,7 @@ class nuSolutionSet:
 
         constraint on W momentum: ellipsoid
         """
-        K, B = self.K, self.b.Beta()
+        K, B = self.K, self.b.beta
         mW2, x0p = self.mW2, self.x0p
         A_b_ = np.array(
             [
@@ -193,16 +201,16 @@ class nuSolutionSet:
 
         to laboratory coord.
         """
-        b_xyz = self.b.x(), self.b.y(), self.b.z()
-        R_z = R(2, -self.mu.phi())
-        R_y = R(1, 0.5 * math.pi - self.mu.theta())
+        b_xyz = self.b.px.item(), self.b.py.item(), self.b.pz.item()
+        R_z = R(2, -self.mu.phi)
+        R_y = R(1, 0.5 * math.pi - self.mu.theta.item())
         R_x = next(R(0, -math.atan2(z, y)) for x, y, z in (R_y.dot(R_z.dot(b_xyz)),))
         return R_z.T.dot(R_y.T.dot(R_x.T))
 
     @property
     def H_tilde(self):
         """Transformation of t=[c,s,1] to p_nu: F coord."""
-        x1, y1, p = self.x1, self.y1, self.mu.P()
+        x1, y1, p = self.x1, self.y1, self.mu.p3_mag.item()
         Z, w, Om = self.Z, self.w, math.sqrt(self.Om2)
         return np.array([[Z / Om, 0, x1 - p], [w * Z / Om, 0, y1], [0, Z, 0]])
 

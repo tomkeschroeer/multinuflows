@@ -1,0 +1,23 @@
+# @package _global_
+defaults:
+  - override /model: transformer.yaml
+
+paths:
+  data_dir:
+    /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/
+
+datamodule:
+  train_conf:
+    file_list:
+    - events_1_selected.h5
+    - events_2_selected.h5
+    - events_3_selected.h5
+    - events_4_selected.h5
+    - events_5_selected.h5
+    - events_6_selected.h5
+    - events_7_selected.h5
+    - events_8_selected.h5
+    - events_9_selected.h5
+
+project_name: nu_flows
+network_name: transformer_pythia

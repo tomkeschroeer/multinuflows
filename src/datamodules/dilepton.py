@@ -58,7 +58,8 @@ class DileptonData(Dataset):
             self.file_list.append(file)
 
         # All data loaded from the files will be stored in these tensors
-        log.info(f"loading {n_per_file} events from each files...")
+        npf = n_per_file
+        log.info(f"loading {npf} events from each files...")
         self.misc = []
         self.met = []
         self.lep = []
@@ -69,13 +70,15 @@ class DileptonData(Dataset):
             with h5py.File(file, "r") as f:
                 table = f["delphes"]
                 self.misc.append(
-                    np.vstack([table["njets"][:], table["nbjets"][:]]).T.astype("float")
+                    np.vstack([table["njets"][:npf], table["nbjets"][:npf]]).T.astype(
+                        "float"
+                    )
                 )
                 self.misc_vars = ["njets", "nbjets"]
-                self.met.append(rf.structured_to_unstructured(table["MET"][:]))
-                self.lep.append(rf.structured_to_unstructured(table["leptons"][:]))
-                self.jet.append(rf.structured_to_unstructured(table["jets"][:]))
-                self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:]))
+                self.met.append(rf.structured_to_unstructured(table["MET"][:npf]))
+                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf]))
+                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf]))
+                self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
                 self.jet_vars = table["jets"].dtype.names
@@ -85,6 +88,7 @@ class DileptonData(Dataset):
         self.lep = np.vstack(self.lep).astype(np.float32)
         self.jet = np.vstack(self.jet).astype(np.float32)
         self.nu = np.vstack(self.nu).astype(np.float32)
+        log.info(f"{len(self.met)} events loaded")
 
         # Jets need to be padded so create a mask
         self.jet_mask = ~np.all(self.jet == 0, axis=-1)
@@ -191,7 +195,6 @@ class DileptonDataModule(pl.LightningDataModule):
         self.miniset = DileptonData(**mini_conf)
 
     def setup(self, stage: str) -> None:
-
         if stage in ["fit", "validate"]:
             self.dataset = DileptonData(**self.hparams.train_conf)
             self.dataset.plot_variables("plots")

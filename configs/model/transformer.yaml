@@ -9,11 +9,11 @@ part_embed_conf:
   do_bayesian: False
 
 tve_conf:
-  model_dim: 128
+  model_dim: 64
   num_sa_layers: 3
   num_ca_layers: 2
   mha_config:
-    num_heads: 4
+    num_heads: 8
     drp: 0
   dense_config:
     hddn_dim: 256
@@ -24,7 +24,7 @@ tve_conf:
 embed_conf:
   outp_dim: 32
   hddn_dim: 128
-  num_blocks: 2
+  num_blocks: 1
   nrm: layer
   do_bayesian: False
 
@@ -36,7 +36,7 @@ flow_conf:
     num_blocks: 2
     hddn_dim: 128
     nrm: layer
-    do_bayesian: ${model.embed_conf.do_bayesian}
+    do_bayesian: False
   rqs_kwargs:
     num_bins: 10
     tail_bound: 4
@@ -55,8 +55,8 @@ optimizer:
 sched_conf:
   mattstools:
     name: cyclicwithwarmup
-    epochs_per_cycle: 5
+    epochs_per_cycle: 50
   lightning:
     monitor: valid/total_loss
     interval: step
-    frequency: 10
+    frequency: 1
