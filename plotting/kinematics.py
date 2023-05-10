@@ -17,7 +17,7 @@ from mattstools.mattstools.plotting import (
     plot_profiles,
 )
 from src.datamodules.physics import Mom4Vec
-from src.unfolding import plot_unfolding_errors, two_level_unfolding_matrix
+from src.unfolding import save_and_plot_unfolding
 from src.utils import read_dilepton_file
 
 
@@ -77,12 +77,22 @@ def plot_reconstructions(
         for part in particles:
             print(f"{part}: {info.name}")
 
+            # Get the reconstructed data for each event
+            rec_data = []
+            for nu in neutrino_list:
+                if isinstance(part, list):
+                    rec_data.append(
+                        np.vstack([getattr(nu[p][mask], info.name) for p in part])
+                    )
+                else:
+                    rec_data.append(getattr(nu[part][mask], info.name))
+
             # Plot the kinematics
             plot_multi_hists_2(
-                data_list=[getattr(nu[part][mask], info.name) for nu in neutrino_list],
+                data_list=rec_data,
                 data_labels=[nu.label for nu in neutrino_list],
                 col_labels=info.label,
-                path=plot_dir / f"{part}_{info.name}.pdf",
+                path=plot_dir / f"{''.join(part)}_{info.name}.pdf",
                 do_err=True,
                 bins=info.bins,
                 do_ratio_to_first=True,
@@ -91,18 +101,23 @@ def plot_reconstructions(
                 **info.plt_config,
             )
 
-            # Also plot the residuals (delta to truth)
-            tru_data = getattr(neutrino_list[0][part][mask], info.name)
-            rec_list = [
-                getattr(nu[part][mask], info.name) - tru_data
-                for nu in neutrino_list[1:]
-            ]
+            # Get the residuals to truth
+            tru_data = rec_data[0].copy()
+            rec_list = []
+            for nu in neutrino_list[1:]:
+                if isinstance(part, list):
+                    rec_list.append(
+                        np.vstack([getattr(nu[p][mask], info.name) for p in part])
+                        - tru_data
+                    )
+                else:
+                    rec_list.append(getattr(nu[part][mask], info.name) - tru_data)
 
             plot_multi_hists_2(
                 data_list=rec_list,
                 data_labels=[nu.label for nu in neutrino_list[1:]],
                 col_labels="Rec - Truth " + info.label,
-                path=plot_dir / f"{part}_{info.name}_resid.pdf",
+                path=plot_dir / f"{''.join(part)}_{info.name}_resid.pdf",
                 do_err=True,
                 bins=50,
                 do_ratio_to_first=False,
@@ -110,6 +125,10 @@ def plot_reconstructions(
                 err_kwargs=[nu.err_kwargs for nu in neutrino_list[1:]],
                 **info.plt_config,
             )
+
+            # The rest I have not worked out how to do for lists of particles
+            if isinstance(part, list):
+                continue
 
             # Plot the ratio to truth profiles
             rec_list = [getattr(nu[part][mask], info.name) for nu in neutrino_list]
@@ -240,7 +259,7 @@ def main(cfg: DictConfig) -> None:
     if cfg.do_nu_plots:
         plot_reconstructions(
             neutrino_list,
-            ["nu", "anti_nu"],
+            ["nu", "anti_nu", ["nu", "anti_nu"]],
             cfg.nu_plots,
             plot_dir,
             mask,
@@ -261,7 +280,7 @@ def main(cfg: DictConfig) -> None:
     if cfg.do_W_plots:
         plot_reconstructions(
             neutrino_list,
-            ["W_plus", "W_minus"],
+            ["W_plus", "W_minus", ["W_plus", "W_minus"]],
             cfg.w_plots,
             plot_dir,
             mask,
@@ -287,7 +306,7 @@ def main(cfg: DictConfig) -> None:
         if cfg.do_top_plots:
             plot_reconstructions(
                 neutrino_list,
-                ["top", "anti_top"],
+                ["top", "anti_top", ["top", "anti_top"]],
                 cfg.top_plots,
                 plot_dir,
                 mask,
@@ -318,51 +337,50 @@ def main(cfg: DictConfig) -> None:
 
     # Plot the unfolding matrix
     if cfg.do_unfolding:
-        # Plot will be done seperately for each neutrino definition
-        outer_bins = [0, 400, 500, 900, 99999]
-        for nu in neutrino_list:
 
-            nu.ttbarrap_mttbar = two_level_unfolding_matrix(
-                nu,
-                file_data,
-                inner_var="ttbar_rapidity",
-                outer_bins=outer_bins,
-                inner_bins=[-999, -1, 0, 1, 999],
-                plot_dir=plot_dir,
-            )
+        # Plots will be done seperately for each neutrino definition
+        # Outer bins are always mttbar
+        outer_bins = [0, 400, 500, 800, 99999]
 
-            nu.ttbarpt_mttbar = two_level_unfolding_matrix(
-                nu,
-                file_data,
-                inner_var="ttbar_pt",
-                outer_bins=outer_bins,
-                inner_bins=[0, 70, 140, 200, 99999],
-                plot_dir=plot_dir,
-            )
+        save_and_plot_unfolding(
+            file_data,
+            neutrino_list,
+            outer_bins,
+            inner_name="uf_ttbar_rapidity",
+            inner_label=r"$y_{t\bar t}$",
+            inner_bins=[-999, -1.0, 0.0, 1.0, 999],
+            plot_dir=plot_dir,
+        )
 
-            nu.toppt_mttbar = two_level_unfolding_matrix(
-                nu,
-                file_data,
-                inner_var="top_pt",
-                outer_bins=outer_bins,
-                inner_bins=[0, 75, 125, 175, 99999],
-                plot_dir=plot_dir,
-            )
+        save_and_plot_unfolding(
+            file_data,
+            neutrino_list,
+            outer_bins,
+            inner_name="uf_ttbar_pt",
+            inner_label=r"$p_\mathrm{T}^{t \bar t}$ [GeV]",
+            inner_bins=[0, 70, 140, 200, 99999],
+            plot_dir=plot_dir,
+        )
 
-            nu.dellepphi_mttbar = two_level_unfolding_matrix(
-                nu,
-                file_data,
-                inner_var="lep_delphi",
-                outer_bins=outer_bins,
-                inner_bins=[0, 0.2, 0.4, 0.6, 0.8, 1],
-                plot_dir=plot_dir,
-            )
+        save_and_plot_unfolding(
+            file_data,
+            neutrino_list,
+            outer_bins,
+            inner_name="uf_top_pt",
+            inner_label=r"$p^t_\mathrm{T}$ [GeV]",
+            inner_bins=[0, 75, 125, 175, 99999],
+            plot_dir=plot_dir,
+        )
 
-        # Plot the errors relative to truth
-        plot_unfolding_errors(neutrino_list, "ttbarrap_mttbar", plot_dir)
-        # plot_unfolding_errors(neutrino_list, "ttbarpt_mttbar", plot_dir)
-        # plot_unfolding_errors(neutrino_list, "toppt_mttbar", plot_dir)
-        # plot_unfolding_errors(neutrino_list, "dellepphi_mttbar", plot_dir)
+        save_and_plot_unfolding(
+            file_data,
+            neutrino_list,
+            outer_bins,
+            inner_name="uf_lep_delphi",
+            inner_label=r"$\Delta \phi(\ell^{+}, \ell^{-}) / \pi$ [rad/$\pi$]",
+            inner_bins=[0.0, 0.25, 0.50, 0.75, 1.0],
+            plot_dir=plot_dir,
+        )
 
 
 if __name__ == "__main__":

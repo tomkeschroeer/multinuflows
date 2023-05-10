@@ -7,20 +7,20 @@ linspace: &linspace
   _target_: numpy.linspace
   _partial_: true
 
-# data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep
-data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/
-data_file: pythia_test.h5
-plot_dir: /home/users/l/leighm/nuflows/plots/pythia/
+data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep
+# data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/
+data_file: madgraph_test.h5
+plot_dir: /home/users/l/leighm/nuflows/plots/madgraph_with_pythia/
 both_bs: True
 two_bjets: True
 nu_w_sol: 1 # 0=no selection, 1=needs solution, 2=no solution
-ellipse_sol: 0 # 0=no selection, 1=needs solution, 2=no solution
+ellipse_sol: 1 # 0=no selection, 1=needs solution, 2=no solution
 
-do_nu_plots: False
-do_W_plots: False
-do_top_plots: False
-do_ttbar_plots: False
-do_extra_plots: False
+do_nu_plots: True
+do_W_plots: True
+do_top_plots: True
+do_ttbar_plots: True
+do_extra_plots: True
 do_unfolding: True
 
 neutrino_list:
@@ -31,66 +31,28 @@ neutrino_list:
   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/nu_weighting_nojetsmear
   hist_kwargs:
     color: r
-# - name: nu_ellipse
-#   label: Ellipse method
-#   n_samples: 1
-#   use_mode: False
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/ellipse_method_both_jets
-#   hist_kwargs:
-#     color: orange
-# - name: dilepton_test
-#   label: $\nu$-Flow
-#   n_samples: 256
-#   use_mode: False
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
-#   hist_kwargs:
-#     color: r
-# - name: double_test
-#   label: $\nu$-Flow DoubleDS
-#   n_samples: 256
-#   use_mode: False
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/double_test
-#   hist_kwargs:
-#     color: g
-- name: transformer_test
-  label: $\nu$-Flows (Madgraph)
+- name: nu_ellipse
+  label: Ellipse method
+  n_samples: 1
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/ellipse_method_both_jets
+  hist_kwargs:
+    color: orange
+- name: transformer_encoder
+  label: $\nu$-Flows
   n_samples: 256
   use_mode: False
-  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_madgraph
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/2023-03-18_04-55-22-353826
+  hist_kwargs:
+    color: g
+- name: transformer_pythia
+  label: $\nu$-Flows (Pythia)
+  n_samples: 256
+  use_mode: False
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_pythia
   hist_kwargs:
     color: b
-# - name: transformer_encoder
-#   label: $\nu$-Flows
-#   n_samples: 256
-#   use_mode: False
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/2023-03-18_04-55-22-353826
-#   hist_kwargs:
-#     color: g
 
-# - name: dilepton_test_mode
-#   label: "" #$\nu$-Flow Mode
-#   n_samples: 256
-#   use_mode: True
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/dilepton_test
-#   hist_kwargs:
-#     color: r
-#     linestyle: --
-# - name: double_test_mode
-#   label: "" #$\nu$-Flow DoubleDS Mode
-#   n_samples: 256
-#   use_mode: True
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/double_test
-#   hist_kwargs:
-#     color: g
-#     linestyle: --
-# - name: transformer_test_mode
-#   label: "" #$\nu$-Flow Transformer Mode
-#   n_samples: 256
-#   use_mode: True
-#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_test
-#   hist_kwargs:
-#     color: b
-#     linestyle: --
 
 nu_plots:
 - name: px
@@ -121,7 +83,7 @@ nu_plots:
   plt_config:
     logy: True
 - name: E
-  label: $E^{\nu}$ [GeV]
+  label: $E_{\nu}$ [GeV]
   bins:
     <<: *linspace
     start: 0
@@ -139,7 +101,7 @@ nu_plots:
   plt_config:
     logy: True
 - name: eta
-  label: $\eta^{\nu}$
+  label: $\eta_{\nu}$
   bins:
     <<: *linspace
     start: -6
@@ -148,7 +110,7 @@ nu_plots:
   plt_config:
     logy: True
 - name: phi
-  label: $\phi^{\nu}$
+  label: $\phi_{\nu}$
   bins:
     <<: *linspace
     start: -3.2
@@ -214,7 +176,7 @@ w_plots:
   plt_config:
     logy: True
 - name: eta
-  label: $\eta^W$
+  label: $\eta_W$
   bins:
     <<: *linspace
     start: -6
@@ -223,7 +185,7 @@ w_plots:
   plt_config:
     logy: True
 - name: phi
-  label: $\phi^W$
+  label: $\phi_W$
   bins:
     <<: *linspace
     start: -3.2
@@ -288,7 +250,7 @@ top_plots:
   plt_config:
     logy: True
 - name: eta
-  label: $\eta^t$
+  label: $\eta_t$
   bins:
     <<: *linspace
     start: -6
@@ -297,7 +259,7 @@ top_plots:
   plt_config:
     logy: True
 - name: phi
-  label: $\phi^t$
+  label: $\phi_t$
   bins:
     <<: *linspace
     start: -3.2
@@ -361,6 +323,15 @@ ttbar_plots:
     num: 30
   plt_config:
     logy: True
+- name: rapidity
+  label: $y_{t\bar{t}}$
+  bins:
+    <<: *linspace
+    start: -3
+    stop: 3
+    num: 30
+  plt_config:
+    logy: True
 # - name: eta
 #   label: $\eta^{t\bar{t}}$
 #   bins:
@@ -382,7 +353,7 @@ ttbar_plots:
 
 extra_plots:
 - name: nu_del_eta
-  label: $|\eta^{\nu}-\eta^{\bar\nu}|$
+  label: $|\eta_{\nu}-\eta_{\bar\nu}|$
   bins:
     <<: *linspace
     start: 0
@@ -391,7 +362,7 @@ extra_plots:
   plt_config:
     logy: True
 - name: nu_del_phi
-  label: $|\phi^{\nu}-\phi^{\bar\nu}|$
+  label: $|\phi_{\nu}-\phi_{\bar\nu}|$
   bins:
     <<: *linspace
     start: 0
@@ -408,35 +379,8 @@ extra_plots:
     num: 30
   plt_config:
     logy: True
-# - name: W_del_eta
-#   label: $|\eta^{\nu}-\eta^{\bar\nu}|$
-#   bins:
-#     <<: *linspace
-#     start: 0
-#     stop: 6
-#     num: 30
-#   plt_config:
-#     logy: True
-# - name: top_del_eta
-#   label: $|\eta^{\nu}-\eta^{\bar\nu}|$
-#   bins:
-#     <<: *linspace
-#     start: 0
-#     stop: 6
-#     num: 30
-#   plt_config:
-#     logy: True
-# - name: W_del_phi
-#   label: $|\phi^{\nu}-\phi^{\bar\nu}|$
-#   bins:
-#     <<: *linspace
-#     start: 0
-#     stop: 3.2
-#     num: 30
-#   plt_config:
-#     logy: True
 - name: top_del_phi
-  label: $|\phi^{t}-\phi^{\bar\t}|$
+  label: $|\phi_{t}-\phi_{\bar t}|$
   bins:
     <<: *linspace
     start: 0

@@ -1,11 +1,14 @@
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib import ticker
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from pyunfold import iterative_unfold
 
 from mattstools.mattstools.plotting import truncate_colormap
 from mattstools.mattstools.utils import signed_angle_diff
 from src.datamodules.physics import Mom4Vec
+
+np.seterr(divide="ignore", invalid="ignore")
 
 
 def get_yrange_ticks(inner_bins, outer_bins):
@@ -48,7 +51,7 @@ def get_interval_ticks(inner_bins, outer_bins, pre_str, post_str):
 
 
 def two_level_unfolding_matrix(
-    nu, file_data, inner_var, outer_bins, inner_bins, plot_dir
+    nu, file_data, inner_var, inner_label, inner_bins, outer_bins, plot_dir
 ) -> None:
     # Get the outer variable which for now is always m_ttbar
     rec_outer = nu.ttbar.m
@@ -68,29 +71,22 @@ def two_level_unfolding_matrix(
     tru_outer = tru_ttbar.m
 
     # Set the inner var as the rapidity of the ttbar system
-    if inner_var == "ttbar_rapidity":
-        inner_label = r"ttbar rapidity"
+    if inner_var == "uf_ttbar_rapidity":
         rec_inner = nu.ttbar.rapidity
         tru_inner = tru_ttbar.rapidity
 
     # Set the inner var as the pt of the ttbar system
-    elif inner_var == "ttbar_pt":
-        inner_label = r"ttbar $p_\mathrm{T}$ [GeV]"
+    elif inner_var == "uf_ttbar_pt":
         rec_inner = nu.ttbar.pt
         tru_inner = tru_ttbar.pt
-        from mattstools.mattstools.plotting import plot_multi_hists_2
-
-        plot_multi_hists_2(rec_inner, "truth", "pt", "here.png")
 
     # Set the inner variable as the pt of the top quark
-    elif inner_var == "top_pt":
-        inner_label = r"top $p_\mathrm{T}$ [GeV]"
+    elif inner_var == "uf_top_pt":
         rec_inner = nu.top.pt
         tru_inner = tru_top.pt
 
     # Set the inner var as the phi seperation of the leptons
-    elif inner_var == "lep_delphi":
-        inner_label = r"$\Delta \phi(\ell^{+}, \ell^{-}) / \pi$ [rad/$\pi$]"
+    elif inner_var == "uf_lep_delphi":
         tru_lep = Mom4Vec(
             file_data.truth_particles[:, 3, 1:],
             is_cartesian=False,
@@ -114,6 +110,9 @@ def two_level_unfolding_matrix(
 
     else:
         raise ValueError("Unrecognised inner variable: ", inner_var)
+
+    # Remove the uf previx
+    inner_var = inner_var[3:]
 
     # Duplicate the truth variables across the nu dimension and flatten
     tru_outer = np.repeat(np.expand_dims(tru_outer, 1), rec_outer.shape[1], axis=1)
@@ -227,8 +226,8 @@ def two_level_unfolding_matrix(
         response_err=total_hist_err.T,
         efficiencies=np.ones_like(data_hist),
         efficiencies_err=np.ones_like(data_hist) * 0.01,
-        # ts_stopping=0,
-        ts="chi2",
+        ts_stopping=0,
+        # ts="chi2",
         max_iter=2000,
     )
 
@@ -272,32 +271,104 @@ def two_level_unfolding_matrix(
     return unfolded_results
 
 
-def plot_unfolding_errors(neutrino_list, key, plot_dir):
-    fig, ax = plt.subplots(1, 1, figsize=(5, 5))
-    tru_err = np.sqrt(
-        neutrino_list[0][key]["stat_err"] ** 2 + neutrino_list[0][key]["sys_err"] ** 2
-    )
-    tru_err_rat = tru_err / neutrino_list[0][key]["unfolded"]
+def save_and_plot_unfolding(
+    file_data,
+    neutrino_list,
+    outer_bins,
+    inner_name,
+    inner_label,
+    inner_bins,
+    plot_dir,
+) -> None:
+
+    # Cycle through the neutrino list and create the unfolding matrix
     for nu in neutrino_list:
-        err = np.sqrt(nu[key]["stat_err"] ** 2 + nu[key]["sys_err"] ** 2)
-        err_rat = err / nu[key]["unfolded"]
-        ax.stairs(err_rat / tru_err_rat, label=nu.label, **nu.hist_kwargs)
+        nu[inner_name] = two_level_unfolding_matrix(
+            nu,
+            file_data,
+            inner_var=inner_name,
+            inner_label=inner_label,
+            inner_bins=inner_bins,
+            outer_bins=outer_bins,
+            plot_dir=plot_dir,
+        )
 
-    # Major ticks have the bin labels
-    ax.tick_params(which="major", length=0)
-    ax.set_xticks(
-        np.arange(len(err)) + 0.5,
-        list(map(chr, range(65, 65 + len(err)))),
+    # Define the number of bins
+    Nout = len(outer_bins) - 1
+    Nin = len(inner_bins) - 1
+
+    # Start creating the uncertainty plot
+    fig, axes = plt.subplots(1, Nout, figsize=(2.05 * Nout, 5))
+    tru_err = np.sqrt(
+        neutrino_list[0][inner_name]["stat_err"] ** 2
+        + neutrino_list[0][inner_name]["sys_err"] ** 2
     )
+    tru_err_rat = tru_err / neutrino_list[0][inner_name]["unfolded"]
 
-    # Minor ticks have the markers
-    ax.tick_params(which="minor", direction="out", length=10)
-    ax.set_xticks(np.arange(len(err) + 1), minor=True)
+    # Create the string for printing out the values
+    s = inner_name + "\n"
+    s = f"Neutrino Name        Relative Error to Truth for {inner_name}\n"
 
-    ax.set_ylabel("Relative Uncertainty Compared to Truth")
-    ax.set_xlabel("Bin Index")
-    ax.set_ylim(bottom=0)
-    ax.legend()
+    for nu in neutrino_list:
+        err = np.sqrt(nu[inner_name]["stat_err"] ** 2 + nu[inner_name]["sys_err"] ** 2)
+        err_rat = err / nu[inner_name]["unfolded"] / tru_err_rat
+
+        for i in range(Nout):
+            axes[i].stairs(
+                err_rat[i * Nin : (i + 1) * Nin],
+                label=nu.label,
+                linewidth=2,
+                **nu.hist_kwargs,
+            )
+
+        # For the table
+        if nu.name != "truth_nu":
+            s += f"{nu.label:20} & "
+            s += " & ".join([f"{i:.1f}" for i in list(err_rat)])
+            s += " \\\\ \n"
+
+    # Save the table
+    with open(plot_dir / f"unfold_error_{inner_name}.txt", "w") as text_file:
+        text_file.write(s)
+
+    # Get the outer bin ticks
+    outer_ticks = get_interval_ticks(
+        inner_bins,
+        outer_bins,
+        r"$m_{{t\bar{{t}}}}$",
+        "GeV",
+    )[1]
+
+    # Get the ylim of all the plots
+    ylim = max(ax.get_ylim()[1] for ax in axes) * 1.3
+
+    for i in range(Nout):
+        axes[i].set_xticks(  # The x ticks come from the y ticks in the unfolding
+            *get_yrange_ticks(inner_bins, outer_bins[:2]),
+            ha="center",
+            rotation=90,
+        )
+        axes[i].set_xlabel(outer_ticks[i], ha="center", size=9)
+
+        # All the shit with the minor ticks
+        axes[i].minorticks_on()
+        axes[i].xaxis.set_minor_locator(ticker.AutoMinorLocator(n=2))
+        axes[i].tick_params(axis="x", which="minor", direction="out", length=10)
+        axes[i].tick_params(axis="x", which="major", length=0)
+        axes[i].xaxis.set_label_coords(0.5, 0.06)
+        axes[i].grid(which="minor", axis="x", linestyle="-")
+
+        # Axis limits
+        axes[i].set_ylim([0, ylim])
+        axes[i].set_xlim([0, Nin])
+
+        if i > 0:
+            axes[i].yaxis.set_ticklabels([])
+
+    axes[0].set_ylabel("Relative Uncertainty Compared to Truth")
+    axes[-1].legend()
     fig.tight_layout()
-    fig.savefig(plot_dir / f"unfold_error_{key}.pdf")
+    fig.text(0.93, 0.05, inner_label, ha="right", size=19)
+    fig.subplots_adjust(bottom=0.27, hspace=0, wspace=0)
+    fig.savefig(plot_dir / f"unfold_error_{inner_name}.pdf")
     plt.close()

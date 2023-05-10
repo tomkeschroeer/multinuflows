@@ -9,7 +9,8 @@ data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_tt
 
 datasets:
  - madgraph_test.h5
+ - pythia_test.h5
 
 project_name: nu_flows
-network_name: transformer_madgraph #2023-03-18_04-55-22-353826 #double_test #transformer_test #dilepton_test
+network_name: transformer_pythia #2023-03-18_04-55-22-353826 #double_test #transformer_test #dilepton_test
 batch_size: 512
