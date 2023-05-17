@@ -1,0 +1,10 @@
+# @package _global_
+defaults:
+  - override /model: transformer_ff.yaml
+
+project_name: nu_flows
+network_name: transformer_ff
+
+# loggers:
+#   wandb:
+#     offline: True

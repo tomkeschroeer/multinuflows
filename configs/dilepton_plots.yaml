@@ -10,7 +10,7 @@ linspace: &linspace
 data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep
 # data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20230419_ttbar_dilep_pythia8/
 data_file: madgraph_test.h5
-plot_dir: /home/users/l/leighm/nuflows/plots/madgraph_with_pythia/
+plot_dir: /home/users/l/leighm/nuflows/plots/madgraph_with_ff/
 both_bs: True
 two_bjets: True
 nu_w_sol: 1 # 0=no selection, 1=needs solution, 2=no solution
@@ -45,13 +45,20 @@ neutrino_list:
   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/2023-03-18_04-55-22-353826
   hist_kwargs:
     color: g
-- name: transformer_pythia
-  label: $\nu$-Flows (Pythia)
-  n_samples: 256
+# - name: transformer_pythia
+#   label: $\nu$-Flows (Pythia)
+#   n_samples: 256
+#   use_mode: False
+#   path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_pythia
+#   hist_kwargs:
+#     color: b
+- name: transformer_ff
+  label: $\nu$-FF
+  n_samples: 1
   use_mode: False
-  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_pythia
+  path: /home/users/l/leighm/scratch/Saved_Networks/NuFlows/nu_flows/transformer_ff
   hist_kwargs:
-    color: b
+    color: purple
 
 
 nu_plots:
@@ -309,7 +316,7 @@ ttbar_plots:
   label: $m_{t\bar{t}}$ [GeV]
   bins:
     <<: *linspace
-    start: 300
+    start: 350
     stop: 1000
     num: 30
   plt_config:

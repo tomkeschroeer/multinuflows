@@ -51,7 +51,7 @@ def get_interval_ticks(inner_bins, outer_bins, pre_str, post_str):
 
 
 def two_level_unfolding_matrix(
-    nu, file_data, inner_var, inner_label, inner_bins, outer_bins, plot_dir
+    nu, file_data, inner_var, inner_label, inner_bins, outer_bins, plot_dir, max_iter
 ) -> None:
     # Get the outer variable which for now is always m_ttbar
     rec_outer = nu.ttbar.m
@@ -227,8 +227,8 @@ def two_level_unfolding_matrix(
         efficiencies=np.ones_like(data_hist),
         efficiencies_err=np.ones_like(data_hist) * 0.01,
         ts_stopping=0,
-        # ts="chi2",
-        max_iter=2000,
+        ts="ks",
+        max_iter=max_iter,
     )
 
     fig, ax = plt.subplots(1, 1, figsize=(5, 5))
@@ -264,7 +264,10 @@ def two_level_unfolding_matrix(
     fig.tight_layout()
     fig.savefig(
         plot_dir
-        / f"unfold_closure_test_{len(outer_bins)}_{len(inner_bins)}_{inner_var}_{nu.name}.pdf"
+        / (
+            f"unfold_closure_test_{len(outer_bins)}_{len(inner_bins)}"
+            f"_{inner_var}_{nu.name}_{max_iter}_iter.pdf"
+        )
     )
     plt.close()
 
@@ -279,6 +282,7 @@ def save_and_plot_unfolding(
     inner_label,
     inner_bins,
     plot_dir,
+    max_iter=3000,
 ) -> None:
 
     # Cycle through the neutrino list and create the unfolding matrix
@@ -291,6 +295,7 @@ def save_and_plot_unfolding(
             inner_bins=inner_bins,
             outer_bins=outer_bins,
             plot_dir=plot_dir,
+            max_iter=max_iter,
         )
 
     # Define the number of bins
@@ -340,13 +345,14 @@ def save_and_plot_unfolding(
     )[1]
 
     # Get the ylim of all the plots
-    ylim = max(ax.get_ylim()[1] for ax in axes) * 1.3
+    ylim = max(ax.get_ylim()[1] for ax in axes) * 1.2
 
     for i in range(Nout):
         axes[i].set_xticks(  # The x ticks come from the y ticks in the unfolding
             *get_yrange_ticks(inner_bins, outer_bins[:2]),
-            ha="center",
-            rotation=90,
+            ha="left",
+            va="top",
+            rotation=-30,
         )
         axes[i].set_xlabel(outer_ticks[i], ha="center", size=9)
 
@@ -355,8 +361,7 @@ def save_and_plot_unfolding(
         axes[i].xaxis.set_minor_locator(ticker.AutoMinorLocator(n=2))
         axes[i].tick_params(axis="x", which="minor", direction="out", length=10)
         axes[i].tick_params(axis="x", which="major", length=0)
-        axes[i].xaxis.set_label_coords(0.5, 0.06)
-        axes[i].grid(which="minor", axis="x", linestyle="-")
+        axes[i].xaxis.set_label_coords(0.5, 0.95)
 
         # Axis limits
         axes[i].set_ylim([0, ylim])
@@ -366,9 +371,9 @@ def save_and_plot_unfolding(
             axes[i].yaxis.set_ticklabels([])
 
     axes[0].set_ylabel("Relative Uncertainty Compared to Truth")
-    axes[-1].legend()
+    axes[0].legend(ncol=len(neutrino_list), bbox_to_anchor=(0, 1.1))
     fig.tight_layout()
     fig.text(0.93, 0.05, inner_label, ha="right", size=19)
-    fig.subplots_adjust(bottom=0.27, hspace=0, wspace=0)
+    fig.subplots_adjust(bottom=0.25, hspace=0, wspace=0, top=0.90)
     fig.savefig(plot_dir / f"unfold_error_{inner_name}.pdf")
     plt.close()
