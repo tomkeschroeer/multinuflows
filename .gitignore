@@ -4,12 +4,13 @@ data/
 logs/
 wandb/
 lightning_logs/
+nu2flows_models/
 outputs/
-plots/
 .vscode/
 container/
 slurmscripts/
 logs/
+.hydra/
 *mypy*
 
 # File types

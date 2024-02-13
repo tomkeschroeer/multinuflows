@@ -5,6 +5,12 @@ pytorch-lightning
 torchmetrics
 geomloss
 wandb
+onnx
+onnxruntime
+
+# Specific for the neutrinos
+normflows
+pyunfold
 
 # hydra
 hydra-core
@@ -33,3 +39,4 @@ dotmap
 pyrootutils
 pre-commit
 rich
+ipykernel

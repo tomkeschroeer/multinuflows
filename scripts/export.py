@@ -11,8 +11,13 @@ import hydra
 import torch as T
 from omegaconf import DictConfig
 
+<<<<<<< HEAD
 from mattstools.mattstools.hydra_utils import reload_original_config
 from mattstools.mattstools.torch_utils import to_np
+=======
+from mltools.mltools.hydra_utils import reload_original_config
+from mltools.mltools.torch_utils import to_np
+>>>>>>> cfc40931d313a5f195e270a5483d8e89376fde07
 
 log = logging.getLogger(__name__)
 
@@ -22,6 +27,7 @@ log = logging.getLogger(__name__)
 )
 def main(cfg: DictConfig) -> None:
     log.info("Loading run information")
+<<<<<<< HEAD
     orig_cfg = reload_original_config(cfg, get_best=True)
 
     log.info("Loading best checkpoint")
@@ -33,11 +39,30 @@ def main(cfg: DictConfig) -> None:
 
         log.info(f"Instantiating the data module for {dataset}")
         orig_cfg.datamodule.test_conf.data_dir = cfg.data_dir
+=======
+    orig_cfg = reload_original_config(ckpt_flag="*last*")  # TODO: Change this to best
+
+    log.info("Loading best checkpoint")
+    device = T.device("cuda" if T.cuda.is_available() else "cpu")
+    model_class = hydra.utils.get_class(orig_cfg.model._target_)
+    model = model_class.load_from_checkpoint(orig_cfg.ckpt_path, map_location=device)
+
+    # Use the export batch size
+    orig_cfg.datamodule.loader_conf.batch_size = cfg.batch_size
+
+    # Cycle through the datasets and create the dataloader
+    for dataset in cfg.datasets:
+        log.info(f"Instantiating the data module for {dataset}")
+>>>>>>> cfc40931d313a5f195e270a5483d8e89376fde07
         orig_cfg.datamodule.test_conf.file_list = [dataset]
         datamodule = hydra.utils.instantiate(orig_cfg.datamodule)
 
         log.info("Instantiating the trainer")
         orig_cfg.trainer["enable_progress_bar"] = True
+<<<<<<< HEAD
+=======
+        orig_cfg.trainer["logger"] = False  # Prevents a lightning_logs folder
+>>>>>>> cfc40931d313a5f195e270a5483d8e89376fde07
         trainer = hydra.utils.instantiate(orig_cfg.trainer)
 
         log.info("Running the prediction loop")
