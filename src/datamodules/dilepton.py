@@ -101,6 +101,7 @@ class H5Dataset(Dataset):
 
         # Jets need to be padded so create a mask
         self.jet_mask = ~np.all(self.jet == 0, axis=-1)
+        self.lep_mask = ~np.all(self.lep == 0, axis=-1)
 
         # Neutrinos are always ordered particle -> antiparticle, so drop pdgid
         self.nu = self.nu[..., [1, 2, 3]]
@@ -134,10 +135,10 @@ class H5Dataset(Dataset):
         inputs = {
             "misc": self.misc[idx],
             "met": self.met[idx],
-            "leptons": self.lep[idx],
+            "leptons": (self.lep[idx], self.lep_mask[idx]),
             "jets": (self.jet[idx], self.jet_mask[idx]),
         }
-        targets = {"neutrino": self.nu[idx][0], "antineutrino": self.nu[idx][1]}
+        targets = {f"neutrino_{i}": self.nu[idx][i] for i in range(self.nu.shape[1])}
         return inputs, targets
 
     def get_input_dims(self) -> tuple:

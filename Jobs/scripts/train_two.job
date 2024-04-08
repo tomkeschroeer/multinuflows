@@ -1,0 +1,17 @@
+#!/bin/bash
+#SBATCH --job-name=nuflows_two
+#SBATCH --partition=private-dpnc-gpu
+#SBATCH --gres=gpu:1
+#SBATCH --time=3:30:00
+#SBATCH --mem=30G
+#SBATCH --output=slurm-%x-%A.out
+#SBATCH --error=slurm-%x-%A.out
+#SBATCH --chdir=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/Jobs/Outputfiles
+script=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/scripts/train_two.py
+config=
+preprocessing_step=
+
+ScriptDir=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/Jobs/scripts/
+SINGULARITYSETUP='apptainer exec --contain --nv -B /srv,/tmp,/home/users/s /home/users/s/schroeer/scratch/PhD/images/nuflows_gen_new.simg';
+RUNCOMMAND="${ScriptDir}/execute_script.sh ${script}"
+srun $SINGULARITYSETUP $RUNCOMMAND

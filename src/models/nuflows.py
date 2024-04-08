@@ -48,6 +48,7 @@ class NuFlows(pl.LightningModule):
         self.save_hyperparameters(logger=False)
         self.input_dimensions = input_dimensions
         self.target_dimensions = target_dimensions
+        print(f"Taeget dimensions are: {target_dimensions}")
 
         # Initialise the transformer vector encoder
         self.transformer = TransformerVectorEncoder(**transformer_config)
@@ -60,6 +61,7 @@ class NuFlows(pl.LightningModule):
 
         # Create the normalisation layer for the targets
         target_dim = sum(target_dimensions.values())
+        print(f"Target dim is: {target_dim}")
         self.target_norm = IterativeNormLayer(target_dim)
 
         # Initialise the normalising flow
@@ -143,6 +145,7 @@ class NuFlows(pl.LightningModule):
         # Get the context and the flattened targets
         ctxt = self.get_context(inputs)
         targ = self.get_targets(targets)
+        print(f"Target is: {targ}")
 
         # Pass through the flow and get the log likelihood loss
         flow_loss = self.flow.forward_kld(targ, context=ctxt)

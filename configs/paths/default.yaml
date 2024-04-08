@@ -1,5 +1,5 @@
 # output dir will be created by hydra
-data_dir: /srv/beegfs/scratch/groups/rodem/ttbar_evt_reco/data_share/20220809_ttbar_dilep/
+data_dir: /home/users/s/schroeer/scratch/PhD/NuFlows/data/leptop/
 output_dir: ${oc.env:PROJECT_ROOT}
 
 # Interpolated
