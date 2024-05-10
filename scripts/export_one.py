@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 
 @hydra.main(
-    version_base=None, config_path=str(root / "configs"), config_name="export.yaml"
+    version_base=None, config_path=str(root / "configs"), config_name="export_one_reco.yaml"
 )
 def main(cfg: DictConfig) -> None:
     log.info("Loading run information")

@@ -60,6 +60,7 @@ class H5Dataset(Dataset):
 
         # Get the list of files to use for the dataset
         self.file_list = []
+        print(file_list)
         for f in file_list:
             file = Path(data_dir, f)
             if not file.exists():
@@ -86,11 +87,13 @@ class H5Dataset(Dataset):
                 self.misc_vars = ["njets", "nbjets"]
                 self.met.append(rf.structured_to_unstructured(table["MET"][:npf]))
                 self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf]))
-                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf]))
+                self.jet_vars = list(table["jets"].dtype.names)
+                if "TopIndex" in self.jet_vars:
+                    self.jet_vars.remove("TopIndex")
+                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf][self.jet_vars]))
                 self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
-                self.jet_vars = table["jets"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
         self.misc = np.vstack(self.misc).astype(np.float32)
         self.met = np.vstack(self.met).astype(np.float32)
@@ -138,6 +141,7 @@ class H5Dataset(Dataset):
             "leptons": (self.lep[idx], self.lep_mask[idx]),
             "jets": (self.jet[idx], self.jet_mask[idx]),
         }
+        # print(f"self lep = {self.lep}")
         targets = {f"neutrino_{i}": self.nu[idx][i] for i in range(self.nu.shape[1])}
         return inputs, targets
 
