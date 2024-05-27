@@ -16,6 +16,7 @@ from puma import Histogram, HistogramPlot
 
 from src.datamodules.physics import Mom4Vec
 from src.utils import read_dilepton_file
+from utils import plot_n, draw_n
 
 
 root = "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/"
@@ -27,25 +28,34 @@ data_files = [
     "/home/users/s/schroeer/scratch/PhD/NuFlows/data/leptop/ttH_four_test.h5"
 ]
 model_files = [
+    # "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/nu2flows_models/1nu_model/outputs/ttH_one_test.h5"
     "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/nu2flows_models/outputs/ttH_one_test_combined.h5",
     "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/nu2flows_models/outputs/ttH_two_test_combined.h5",
     "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/nu2flows_models/outputs/ttH_three_test_combined.h5",
     "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_gen_new/nu2flows_models/outputs/ttH_four_test_combined.h5"
 ]
 
-total_neutrino_n = 4
+var_bins = {
+    "energy" : np.linspace(0, 600, 20),
+    "px" : np.linspace(-520, 520, 51),
+    "py" : np.linspace(-300, 300, 20),
+    "pz" : np.linspace(-300, 300, 20),
+    "W_mass": np.linspace(0, 200, 20),
+    "top_mass": np.linspace(0, 350, 39),
+}
 
 class Plotter:
     def __init__(self, data_files, model_files):
         self.data_files = data_files
         self.model_files = model_files
-        self.plot_dir = root / "nu2flows_models/outputs/plots"
+        self.plot_dir = Path(f"{root}nu2flows_models/outputs/plots")
         self.plot_dir.mkdir(parents=True, exist_ok=True)
-        self.neutrino_truth_data = True 
+        self.neutrino_truth_data = False 
         self.nutruths = None
         self.nuflows = None
         self.topmasses = None
         self.wmasses = None
+        self.total_neutrino_n = 4
 
     def Run(self):
         self.nutruths, self.nuflows = self.get_truth_flows()
@@ -56,22 +66,25 @@ class Plotter:
             for k,v in dis.items():
                 plot_histo = HistogramPlot(
                         n_ratio_panels=0,
-                        ylabel="Normalised number of jets",
-                        xlabel="$b$-jet discriminant",
-                        logy=True,
+                        ylabel="Number of jets",
+                        xlabel="mass $m$ [GeV]",
+                        logy=False,
                         leg_ncol=1,
                         figsize=(5.5, 4.5),
-                        # bins=np.linspace(-10, 30, 50),
+                        underoverflow=True,
+                        bins=var_bins["top_mass"],
+                        norm=False,
                         y_scale=1.5,
-                        atlas_second_tag="$\\sqrt{s}=13$ TeV, dummy jets \ndummy sample, $f_{c}=0.018$",
+                        atlas_second_tag="$\\sqrt{s}=13$ TeV,\n $t\\bar{t}$, $f_{c}=0.018$",
                     )
 
                 n_decs = int(keys.split("_")[0])
                 plot_histo.add(
                     Histogram(
                         v,
-                        label=f"$t$ mass, {n_decs} lep. decays, top {k}",
+                        label=f"$t$ mass, {n_decs} lep. decays, top {k[-1]}",
                         colour="blue",
+
                         ratio_group="top",
                     )
                 )
@@ -84,22 +97,25 @@ class Plotter:
                 plot_histo = HistogramPlot(
                         n_ratio_panels=0,
                         ylabel="Normalised number of jets",
-                        xlabel="$b$-jet discriminant",
-                        logy=True,
+                        xlabel="mass [GeV]",
+                        logy=False,
                         leg_ncol=1,
                         figsize=(5.5, 4.5),
-                        # bins=np.linspace(-10, 30, 50),
+                        bins=var_bins["W_mass"],
                         y_scale=1.5,
-                        atlas_second_tag="$\\sqrt{s}=13$ TeV, dummy jets \ndummy sample, $f_{c}=0.018$",
+                        norm=False,
+                        atlas_second_tag="$\\sqrt{s}=13$ TeV, \n$t\\bar{t}$, $f_{c}=0.018$",
                     )
 
                 n_decs = int(keys.split("_")[0])
                 plot_histo.add(
                     Histogram(
                         v,
-                        label=f"$W$ mass, {n_decs} lep. decays, top {k}",
+                        label=f"$W$ mass, {n_decs} lep. decays, $W$ {k[-1]}",
                         colour="red",
-                        ratio_group=q[0],
+                        linestyle="-",
+                        alpha=0.5,
+                        # edgecolor="black"
                     )
                 )
 
@@ -107,7 +123,7 @@ class Plotter:
                 plot_histo.savefig(self.plot_dir / f"{keys}_{k}_w_truth.png" if self.neutrino_truth_data else self.plot_dir / f"{keys}_{k}_w_flow.png")
         
     def plot_neutrino_quantities(self):
-        for i in range(total_neutrino_n):
+        for i in range(self.total_neutrino_n):
             for j in range(i+1):
                 for q in [("energy", "Energy [MeV]"), ("px","$p_x$ [MeV]"), ("py","$p_y$ [MeV]"), ("pz","$p_z$ [MeV]")]:
                     if len(self.nutruths[f"nutruth_{i}"][f"nu_{j}"]) == 0:
@@ -124,41 +140,63 @@ class Plotter:
                     plot_histo = HistogramPlot(
                         n_ratio_panels=0,
                         ylabel="Normalised number of jets",
-                        xlabel="$b$-jet discriminant",
-                        logy=True,
+                        xlabel=q[1],
+                        logy=False,
                         leg_ncol=1,
                         figsize=(5.5, 4.5),
-                        # bins=np.linspace(-10, 30, 50),
+                        bins=var_bins[q[0]],
                         y_scale=1.5,
-                        atlas_second_tag="$\\sqrt{s}=13$ TeV, dummy jets \ndummy sample, $f_{c}=0.018$",
+                        norm=False,
+                        underoverflow=True,
+                        atlas_second_tag="$\\sqrt{s}=13$ TeV, \n$\\bar{t}t$, $f_{c}=0.018$",
                     )
-
-                        # Add the histograms
-                    plot_histo.add(
-                        Histogram(
+                    h = Histogram(
                             neutr_truth,
-                            label="$\nu$ truth",
-                            colour="red",
+                            label="$\\nu$ truth",
+                            # colour="red",
                             ratio_group=q[0],
-                        ),
+                            colour="grey",
+                            alpha=0.5,
+                            histtype="stepfilled", 
+                            linestyle="-"
+                        )
+                    plot_histo.add(
+                        h,
                         reference = True,
                     )
-                    plot_histo.add(
-                        Histogram(
-                            neutr_flow,
-                            label="$\nu$-flow",
-                            colour="blue",
-                            ratio_group=q[0],
-                        ),
-                    )
+                    # print(neutr_flow[:,0].shape)
+                    # print(neutr_flow[:3,0])
+                    # print(neutr_flow[:3])
+                    for fl in range(neutr_flow.shape[-1]):
+                        plot_histo.add(
+                            Histogram(
+                                neutr_flow[:,fl],
+                                label="$\\nu$-flow",
+                                colour="blue",
+                                ratio_group=q[0],
+                                linewidth=0.5,
+                            ),
+                            key=f"flow_{fl}"
+                        )
+                    # Add the histograms
+                    
+                    # plot_histo.add(
+                    #     Histogram(
+                    #         neutr_flow,
+                    #         label="$\\nu$-flow",
+                    #         colour="blue",
+                    #         ratio_group=q[0],
+                    #         linewidth=0.5
+                    #     ),
+                    # )
 
-                    plot_histo.draw()
+                    draw_n(plot_histo)
                     plot_histo.savefig(self.plot_dir / f"{q[0]}_nneutr_{i+1}_n{j+1}.png", transparent=False)
         
     def get_truth_flows(self):
         nuflows = {}
         nutruths = {}
-        for i in range(total_neutrino_n):
+        for i in range(self.total_neutrino_n):
             nuflows[f"nuflows_{i}"] = {
                     "name": "nu2flows",
                     "label": r"$\nu^2$-Flows",
@@ -179,33 +217,49 @@ class Plotter:
             data_file = h5py.File(data_file, "r")
             model_file = h5py.File(model_file, "r")
             mask_data = (data_file["delphes"]["neutrinos"]["pt"] != 0)
-            print(data_file["delphes"]["neutrinos"].dtype.names)
+            # print(data_file["delphes"]["neutrinos"].dtype.names)
             for k in model_file.keys():
                 if "log" in k: continue
                 n, i = self.get_n_i(k)
-                mask_data = (mask_data.sum(axis=-1) == n+1)
+                mask_data_n = (mask_data.sum(axis=-1) == n+1)
                 if len(nutruths[f"nutruth_{n}"][f"nu_{i}"]) == 0:
-                    pt = data_file["delphes"]["neutrinos"]["pt"][mask_data][..., i]
-                    nutruths[f"nutruth_{n}"][f"nu_{i}"] ={
+                    pt = data_file["delphes"]["neutrinos"]["pt"][mask_data_n][..., i]/1e3
+                    nutruths[f"nutruth_{n}"][f"nu_{i}"] = {
                             "pt": pt,
-                            "eta": data_file["delphes"]["neutrinos"]["eta"][mask_data][..., i],
-                            "phi": data_file["delphes"]["neutrinos"]["phi"][mask_data][..., i],
-                            "mass": np.zeros_like(pt),
+                            "eta": data_file["delphes"]["neutrinos"]["eta"][mask_data_n][..., i],
+                            "phi": data_file["delphes"]["neutrinos"]["phi"][mask_data_n][..., i],
                         }
-                    print(pt.shape)
-                    print(nutruths[f"nutruth_{n}"][f"nu_{i}"]["phi"].shape)
-                    px =  np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 0], axis=-1)
+                    # print(pt)
+                    # print(nutruths[f"nutruth_{n}"][f"nu_{i}"]["phi"])
+                    
+                    # px =  np.mean(model_file["neutrino_0"][..., 0], axis=-1)/1e3
+                    # nuflows[f"nuflows_{n}"][f"nu_{i}"] ={
+                    #         "px": px,
+                    #         "py": np.mean(model_file["neutrino_0"][..., 1], axis=-1)/1e3,
+                    #         "pz": np.mean(model_file["neutrino_0"][..., 2], axis=-1)/1e3,
+                    #     }
+                    ## for gen_new
+                    # px =  np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 0], axis=-1)/1e3
+                    # nuflows[f"nuflows_{n}"][f"nu_{i}"] ={
+                    #         "px": px,
+                    #         "py": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 1], axis=-1)/1e3,
+                    #         "pz": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 2], axis=-1)/1e3,
+                    #     }
+                    ## for gen_new like before
+                    px =  model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 0]/1e3
                     nuflows[f"nuflows_{n}"][f"nu_{i}"] ={
                             "px": px,
-                            "py": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 1], axis=-1),
-                            "pz": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 2], axis=-1),
-                            "mass": np.zeros_like(px),
+                            "py": model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 1]/1e3,
+                            "pz": model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 2]/1e3,
                         }
                 else:
                     for key in nutruths[f"nutruth_{n}"][f"nu_{i}"].keys():
-                        nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data][..., i]), axis=-1)
+                        if key == "pt":
+                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]/1e3), axis=-1)
+                        else:
+                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]), axis=-1)
                     for num, key in enumerate(nuflows[f"nuflows_{n}"][f"nu_{i}"].keys()):
-                        nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., num], axis=-1)), axis=-1)
+                        nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., num], axis=-1)/1e3), axis=-1)
             model_file.close()
             data_file.close()
         for k in nutruths.keys():
@@ -213,9 +267,78 @@ class Plotter:
             for i in range(int(n_neutr)+1):
                 if len(nutruths[k][f"nu_{i}"]) == 0:
                     continue
+                nutruths[k][f"nu_{i}"]["mass"]= np.zeros_like(nutruths[k][f"nu_{i}"]["pt"])
+                nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"]["mass"] = np.zeros_like(nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"]["px"])
                 nutruths[k][f"nu_{i}"] = vector.array(nutruths[k][f"nu_{i}"])
                 nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"] = vector.array(nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"])
         return nutruths, nuflows
+        # nuflows = {}
+        # nutruths = {}
+        # for i in range(total_neutrino_n):
+        #     nuflows[f"nuflows_{i}"] = {
+        #             "name": "nu2flows",
+        #             "label": r"$\nu^2$-Flows",
+        #             "hist_kwargs": {"color": "b"},
+        #         }
+        #     nutruths[f"nutruth_{i}"]= {
+        #             "name": "truth_nu",
+        #             "label": r"$\nu$-Truth",
+        #             "hist_kwargs": {"color": "grey", "fill": True, "alpha": 0.5},
+        #             "err_kwargs": {"color": "grey", "hatch": "///"},
+        #         }
+        #     for j in range(i+1):
+        #         nuflows[f"nuflows_{i}"][f"nu_{j}"] = {}
+        #         nutruths[f"nutruth_{i}"][f"nu_{j}"] = {}
+
+        # # Combine the two neutrino types into a single list
+        # for data_file, model_file in zip(self.data_files, self.model_files):
+        #     data_file = h5py.File(data_file, "r")
+        #     model_file = h5py.File(model_file, "r")
+        #     mask_data = (data_file["delphes"]["neutrinos"]["pt"] != 0)
+        #     # print(f"datafile = {data_file}")
+        #     # print(f"modelfile = {model_file}")
+        #     for k in model_file.keys():
+        #         if "log" in k: continue
+        #         n, i = self.get_n_i(k)
+        #         # print(f"n = {n}; i = {i}")
+        #         mask_data = (mask_data.sum(axis=-1) == n+1)
+        #         if len(nutruths[f"nutruth_{n}"][f"nu_{i}"]) == 0:
+        #             pt = data_file["delphes"]["neutrinos"]["pt"][mask_data][..., i]/1e3
+        #             # print(pt)
+        #             nutruths[f"nutruth_{n}"][f"nu_{i}"] ={
+        #                     "pt": pt,
+        #                     "eta": data_file["delphes"]["neutrinos"]["eta"][mask_data][..., i],
+        #                     "phi": data_file["delphes"]["neutrinos"]["phi"][mask_data][..., i],
+        #                     "mass": np.zeros_like(pt),
+        #                 }
+        #             px =  np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 0], axis=-1)/1e3
+        #             # print(px)
+        #             nuflows[f"nuflows_{n}"][f"nu_{i}"] ={
+        #                     "px": px,
+        #                     "py": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 1], axis=-1)/1e3,
+        #                     "pz": np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., 2], axis=-1)/1e3,
+        #                     "mass": np.zeros_like(px),
+        #                 }
+        #         else:
+        #             for key in nutruths[f"nutruth_{n}"][f"nu_{i}"].keys():
+        #                 if key == "pt":
+        #                     nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]/1e3), axis=-1)
+        #                 else:
+        #                     nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]), axis=-1)
+        #             for num, key in enumerate(nuflows[f"nuflows_{n}"][f"nu_{i}"].keys()):
+        #                 nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], np.mean(model_file[f"n_neutrinos_{n}_gen_nu_neutrino_{i}"][..., num], axis=-1)/1e3), axis=-1)
+        #     model_file.close()
+        #     data_file.close()
+        # for k in nutruths.keys():
+        #     # print(f"k= {k}")
+        #     n_neutr = k.split("_")[-1]
+        #     for i in range(int(n_neutr)+1):
+        #         if len(nutruths[k][f"nu_{i}"]) == 0:
+        #             continue
+        #         nutruths[k][f"nu_{i}"] = vector.array(nutruths[k][f"nu_{i}"])
+        #         nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"] = vector.array(nuflows[f"nuflows_{n_neutr}"][f"nu_{i}"])
+        # print(nutruths, nuflows)
+        # return nutruths, nuflows
 
     def get_n_i(self, key):
         n = int(key.split("_")[2])
@@ -238,7 +361,11 @@ class Plotter:
 
     def get_top_w_masses(self):
         topmasses, wmasses = {}, {}
-        neutrino_truth_data = True
+        n_neutrr = 4
+        for n in range(n_neutrr):
+            topmasses[f"{n+1}_lep_decays"] = {}
+            wmasses[f"{n+1}_lep_decays"] = {}
+        neutrino_truth_data = False
         for data_file, model_file in zip(data_files,model_files):
             with h5py.File(data_file, "r") as d_file:
                 nneutri = d_file["delphes"]["leptons"].shape[1]
@@ -251,30 +378,28 @@ class Plotter:
             data = [[a, m.flatten(), b, t] for a, m, b, t in zip(leps["TopIndex"], jets.px != 0., jets["TopIndex"], jets["is_tagged"])]
             jet_masks = np.array(list(map(self.get_mask_topind, data)))
             lepton_masks = np.any(jet_masks, axis = -1)
-            topmasses[f"{nneutri}_lep_decays"] = {}
-            wmasses[f"{nneutri}_lep_decays"] = {}
             for i in range(nneutri):
                 with h5py.File(model_file,"r") as m_file:
                     shape = m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"].shape
                     if not neutrino_truth_data:
                         neutrinos = vector.array({
-                            "px": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 0], axis=-1),
-                            "py": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 1], axis=-1),
-                            "pz": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 2], axis=-1),
+                            "px": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 0], axis=-1)/1e3,
+                            "py": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 1], axis=-1)/1e3,
+                            "pz": np.mean(m_file[f"n_neutrinos_{nneutri-1}_gen_nu_neutrino_{i}"][..., 2], axis=-1)/1e3,
                             "mass": np.zeros(shape=(shape[0]))
                         })
 
-                    leps_px =  leps.px[:, i][lepton_masks[:,i]]
-                    leps_py = leps.py[:, i][lepton_masks[:,i]]
-                    leps_pz = leps.pz[:, i][lepton_masks[:,i]]
-                    leps_energy = leps.energy[:, i][lepton_masks[:,i]]
-                    leps_m = leps.mass[:, i][lepton_masks[:,i]]
+                    leps_px =  leps.px[:, i][lepton_masks[:,i]]/1e3
+                    leps_py = leps.py[:, i][lepton_masks[:,i]]/1e3
+                    leps_pz = leps.pz[:, i][lepton_masks[:,i]]/1e3
+                    leps_energy = leps.energy[:, i][lepton_masks[:,i]]/1e3
+                    leps_m = leps.mass[:, i][lepton_masks[:,i]]/1e3
 
-                    jets_px = jets.px[jet_masks[:, i]]
-                    jets_py = jets.py[jet_masks[:, i]]
-                    jets_pz = jets.pz[jet_masks[:, i]]
-                    jets_energy = jets.energy[jet_masks[:, i]]
-                    jets_m = jets.mass[jet_masks[:, i]]
+                    jets_px = jets.px[jet_masks[:, i]]/1e3
+                    jets_py = jets.py[jet_masks[:, i]]/1e3
+                    jets_pz = jets.pz[jet_masks[:, i]]/1e3
+                    jets_energy = jets.energy[jet_masks[:, i]]/1e3
+                    jets_m = jets.mass[jet_masks[:, i]]/1e3
 
                     if neutrino_truth_data:
                         neutrino_px = neutrinos.px[:, i][lepton_masks[:,i]]
@@ -289,7 +414,7 @@ class Plotter:
 
                     px_top = jets_px + leps_px + neutrino_px
                     py_top = jets_py + leps_py + neutrino_py
-                    pz_top = jets_pz+ leps_pz + neutrino_pz
+                    pz_top = jets_pz + leps_pz + neutrino_pz
                     enery_top = jets_energy + leps_energy + neutrino_energy #(neutrino_px**2 + neutrino_py**2 + neutrino_pz**2)**0.5
 
                     px_w = leps_px + neutrino_px
@@ -297,9 +422,9 @@ class Plotter:
                     pz_w = leps_pz + neutrino_pz
                     energy_w = leps_energy + neutrino_energy #(neutrino_px**2 + neutrino_py**2 + neutrino_pz**2)**0.5
 
-                    topmasses[f"{nneutri}_lep_decays"][f"top_{i}"] = (enery_top**2 - px_top**2 - py_top**2 - pz_top**2)**0.5/1e3
-                    wmasses[f"{nneutri}_lep_decays"][f"w_{i}"] = (energy_w**2 - px_w**2 - py_w**2 - pz_w**2)**0.5/1e3
-            return topmasses, wmasses
+                    topmasses[f"{nneutri}_lep_decays"][f"top_{i}"] = (enery_top**2 - px_top**2 - py_top**2 - pz_top**2)**0.5
+                    wmasses[f"{nneutri}_lep_decays"][f"w_{i}"] = (energy_w**2 - px_w**2 - py_w**2 - pz_w**2)**0.5
+        return topmasses, wmasses
 
 if __name__ == "__main__":
     plotter = Plotter(data_files, model_files)
