@@ -18,7 +18,7 @@ log = logging.getLogger(__name__)
 
 
 @hydra.main(
-    version_base=None, config_path=str(root / "configs"), config_name="export_one_reco.yaml"
+    version_base=None, config_path=str(root / "configs"), config_name="export_toms.yaml"
 )
 def main(cfg: DictConfig) -> None:
     log.info("Loading run information")
@@ -48,12 +48,20 @@ def main(cfg: DictConfig) -> None:
 
         log.info("Combining predictions across dataset")
         keys = list(outputs[0].keys())
-        comb_dict = {key: T.vstack([o[key] for o in outputs]) for key in keys}
+        comb_dict = {}
+        for key in keys:
+            for sdkey in outputs[0][key].keys():
+                key_sdkey_data = []
+                for o in outputs:
+                    data = o.get(key, {}).get(sdkey, None)
+                    if data is not None:
+                        key_sdkey_data.append(data)
+                comb_dict[f"{key}_{sdkey}"] = T.vstack(key_sdkey_data)
 
         log.info("Saving Outputs")
         Path("outputs").mkdir(exist_ok=True, parents=True)
         with h5py.File(f"outputs/{dataset}", mode="w") as file:
-            for key in keys:
+            for key in comb_dict.keys():
                 file.create_dataset(key, data=to_np(comb_dict[key]))
 
 

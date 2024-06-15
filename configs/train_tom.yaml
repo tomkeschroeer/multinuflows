@@ -5,15 +5,16 @@ defaults:
   - _self_
   - trainer: default.yaml
   - model: nuflow.yaml
-  - datamodule: default_three.yaml
+  - datamodule: default_toms.yaml
   - loggers: default.yaml
   - hydra: default.yaml
   - paths: default.yaml
   - callbacks: default.yaml
 
 seed: 12345 # For reproducibility
-project_name: nu2flows_models_3 # Determines output directory path and wandb project
-network_name: 3nu_model # Used for both saving and wandb
+network_name: all_nus_toms
+project_name: nu2flows_models # Used for both saving and wandb
+
 ckpt_path: null # Checkpoint path to resume training
 precision: medium # Can set to medium to improve speed on ampere GPUs
 

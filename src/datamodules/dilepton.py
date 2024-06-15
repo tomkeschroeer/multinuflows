@@ -60,7 +60,6 @@ class H5Dataset(Dataset):
 
         # Get the list of files to use for the dataset
         self.file_list = []
-        print(file_list)
         for f in file_list:
             file = Path(data_dir, f)
             if not file.exists():
@@ -104,11 +103,23 @@ class H5Dataset(Dataset):
 
         # Jets need to be padded so create a mask
         self.jet_mask = ~np.all(self.jet == 0, axis=-1)
+        
         self.lep_mask = ~np.all(self.lep == 0, axis=-1)
-
+        self.n_neutrinos = np.full(self.lep_mask.shape[:-1], fill_value=-1)
+        # self.n_neutrinis = np.zeros
+        N_neutr = 4
+        for i in range(1, N_neutr+1):
+            mask = (self.lep_mask.sum(axis=-1) == i)
+            self.n_neutrinos[mask] = i
         # Neutrinos are always ordered particle -> antiparticle, so drop pdgid
         self.nu = self.nu[..., [1, 2, 3]]
         self.nu_vars = [self.nu_vars[i] for i in [1, 2, 3]]
+
+        self.n_neutrinos_truth = np.full(self.lep_mask.shape[:-1], fill_value=-1)
+        self.nu_mask = ~np.all(self.nu == 0, axis=-1)
+        for i in range(1, N_neutr+1):
+            mask = (self.nu_mask.sum(axis=-1) == i)
+            self.n_neutrinos_truth[mask] = i
 
         # Ensure that the lepton array is particle, anti (just like neutrino)
         order = np.argsort(self.lep[..., -2])  # orders by charge
@@ -141,9 +152,10 @@ class H5Dataset(Dataset):
             "leptons": (self.lep[idx], self.lep_mask[idx]),
             "jets": (self.jet[idx], self.jet_mask[idx]),
         }
-        # print(f"self lep = {self.lep}")
         targets = {f"neutrino_{i}": self.nu[idx][i] for i in range(self.nu.shape[1])}
-        return inputs, targets
+        n_neutrinos = self.n_neutrinos[idx]
+        n_neutrinos_truth = self.n_neutrinos_truth[idx]
+        return inputs, targets, n_neutrinos, n_neutrinos_truth
 
     def get_input_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
@@ -154,9 +166,12 @@ class H5Dataset(Dataset):
 
     def get_target_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
+        n_neutr = len(self[0][1].keys())
         return {
-            k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
-            for k, v in self[0][1].items()
+                f"flow_{j}": {k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
+                for k, v in list(self[0][1].items())[:j+1]
+            }
+            for j in range(n_neutr)
         }
 
 

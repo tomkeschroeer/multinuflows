@@ -1,5 +1,5 @@
 # output dir will be created by hydra
-data_dir: /home/users/s/schroeer/scratch/PhD/NuFlows/data/leptop/
+data_dir: /home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_tom/
 output_dir: ${oc.env:PROJECT_ROOT}
 
 # Interpolated
