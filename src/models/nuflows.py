@@ -1,3 +1,4 @@
+import yaml
 from functools import partial
 from typing import Any
 
@@ -126,7 +127,6 @@ class NuFlows(pl.LightningModule):
     def pack_outputs(self, outputs: T.Tensor, ndim) -> dict:
         """Pack the targets of the flow into a dictionary."""
         output_dict = {}
-        print(self.target_dimensions)
         for key, dim in self.target_dimensions[f"flow_{ndim}"].items():
             output_dict[key] = outputs[..., :dim]
             outputs = outputs[..., dim:]
@@ -145,7 +145,6 @@ class NuFlows(pl.LightningModule):
 
         # Unpack the sample
         inputs, targets, _, n_neutrinos = sample
-        print(np.unique(n_neutrinos, return_counts=True))
 
         # Get the context and the flattened targets
         ctxt = self.get_context(inputs)
@@ -161,7 +160,7 @@ class NuFlows(pl.LightningModule):
         self.log(f"train/flow_loss_{i}", flow_loss_i)
         return flow_loss
 
-    def sample(self, inputs: dict, n_neutrinos, samples_per_event: int = 256) -> dict:
+    def sample(self, inputs: dict, n_neutrinos, evtNum, samples_per_event: int = 256) -> dict:
         """Generate many points per sample."""
 
         # Get the context from the event feature extractor
@@ -169,11 +168,11 @@ class NuFlows(pl.LightningModule):
         # Repeat the context for how many samples per event
         ctxt = ctxt.repeat_interleave(samples_per_event, dim=0)
         out_dict = {}
-        print(np.unique(n_neutrinos, return_counts=True))
         # Sample from the flow, undo normalisation and reshape
         for i in range(1, self.N_neutr + 1):
             n_neu_mask = n_neutrinos == i
             if sum(n_neu_mask) != 0:
+                evtNum_masked = evtNum[n_neu_mask]
                 n_neu_mask = n_neu_mask.repeat_interleave(samples_per_event, dim=0)
                 ctxt_masked = ctxt[n_neu_mask]
                 sampled, log_probs = self.flows[i-1].sample(ctxt_masked.shape[0], ctxt_masked)
@@ -183,6 +182,7 @@ class NuFlows(pl.LightningModule):
 
                 # Pack the targets into a dict and return
                 out_dict[f"n_neutrinos_{i-1}"] = self.pack_outputs(sampled, i-1)
+                out_dict[f"n_neutrinos_{i-1}"]["evtNum"] = evtNum_masked
                 out_dict[f"n_neutrinos_{i-1}"]["log_probs"] = log_probs
         return out_dict
 
@@ -204,8 +204,8 @@ class NuFlows(pl.LightningModule):
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> dict:
         """Single prediction step which add generates samples."""
-        inputs, targets, _, n_neutrinos = batch
-        return self.sample(inputs, n_neutrinos)
+        inputs, targets, n_neutrinos, _, evtNumber = batch
+        return self.sample(inputs, n_neutrinos, evtNumber)
 
     def configure_optimizers(self) -> dict:
         return standard_optim_sched(self)

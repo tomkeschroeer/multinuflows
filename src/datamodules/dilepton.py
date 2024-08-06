@@ -68,12 +68,14 @@ class H5Dataset(Dataset):
 
         # All data loaded from the files will be stored in these tensors
         npf = n_per_file
+        # npf = -1
         log.info(f"loading {npf} events from each files...")
         self.misc = []
         self.met = []
         self.lep = []
         self.jet = []
         self.nu = []
+        self.evtNum = []
         for file in self.file_list:
             log.info(file.name)
             with h5py.File(file, "r") as f:
@@ -85,12 +87,18 @@ class H5Dataset(Dataset):
                 )
                 self.misc_vars = ["njets", "nbjets"]
                 self.met.append(rf.structured_to_unstructured(table["MET"][:npf]))
-                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf]))
+                self.lep_vars = list(table["leptons"].dtype.names)
+                if "mask" in self.lep_vars:
+                    self.lep_vars.remove("mask")
+                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf][self.lep_vars]))
                 self.jet_vars = list(table["jets"].dtype.names)
                 if "TopIndex" in self.jet_vars:
                     self.jet_vars.remove("TopIndex")
+                if "mask" in self.jet_vars:
+                    self.jet_vars.remove("mask")
                 self.jet.append(rf.structured_to_unstructured(table["jets"][:npf][self.jet_vars]))
                 self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
+                self.evtNum.append(table["eventNumber"][:npf])
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
@@ -99,6 +107,7 @@ class H5Dataset(Dataset):
         self.lep = np.vstack(self.lep).astype(np.float32)
         self.jet = np.vstack(self.jet).astype(np.float32)
         self.nu = np.vstack(self.nu).astype(np.float32)
+        self.evtNum = np.concatenate(self.evtNum).astype(np.float32)
         log.info(f"{len(self.met)} events loaded")
 
         # Jets need to be padded so create a mask
@@ -155,7 +164,8 @@ class H5Dataset(Dataset):
         targets = {f"neutrino_{i}": self.nu[idx][i] for i in range(self.nu.shape[1])}
         n_neutrinos = self.n_neutrinos[idx]
         n_neutrinos_truth = self.n_neutrinos_truth[idx]
-        return inputs, targets, n_neutrinos, n_neutrinos_truth
+        evtNumber = self.evtNum[idx]
+        return inputs, targets, n_neutrinos, n_neutrinos_truth, evtNumber
 
     def get_input_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
