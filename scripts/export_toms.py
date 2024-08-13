@@ -49,14 +49,17 @@ def main(cfg: DictConfig) -> None:
         log.info("Combining predictions across dataset")
         keys = list(outputs[0].keys())
         comb_dict = {}
+        keys = ['n_neutrinos_0', 'n_neutrinos_1', 'n_neutrinos_2', 'n_neutrinos_3']
+        sdkeys = ['neutrino_0', 'neutrino_1', 'neutrino_2', 'neutrino_3', 'log_probs']
         for key in keys:
-            for sdkey in outputs[0][key].keys():
+            for sdkey in sdkeys:
                 key_sdkey_data = []
                 for o in outputs:
                     data = o.get(key, {}).get(sdkey, None)
                     if data is not None:
                         key_sdkey_data.append(data)
-                comb_dict[f"{key}_{sdkey}"] = T.vstack(key_sdkey_data)
+                if len(key_sdkey_data) != 0:
+                    comb_dict[f"{key}_{sdkey}"] = T.vstack(key_sdkey_data)
 
         log.info("Saving Outputs")
         Path("outputs").mkdir(exist_ok=True, parents=True)
