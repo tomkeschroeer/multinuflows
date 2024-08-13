@@ -99,7 +99,8 @@ class H5Dataset(Dataset):
                     self.jet_vars.remove("mask")
                 self.jet.append(rf.structured_to_unstructured(table["jets"][:npf][self.jet_vars]))
                 self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
-                self.evtNum.append(table["eventNumber"][:npf])
+                self.evtNum.append(np.zeros(shape=(len(self.nu[-1]))))
+                # self.evtNum.append(table["eventNumber"][:npf])
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
