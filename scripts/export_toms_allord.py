@@ -18,11 +18,11 @@ log = logging.getLogger(__name__)
 
 
 @hydra.main(
-    version_base=None, config_path=str(root / "configs"), config_name="export_toms_allord.yaml"
+    version_base=None, config_path=str(root / "configs"), config_name="export_mc20_toms.yaml"
 )
 def main(cfg: DictConfig) -> None:
     log.info("Loading run information")
-    orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/all_nus_toms_recoleps_all_ord/", ckpt_flag="*best*")  # TODO: Change this to best
+    orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/", ckpt_flag="*best*")  # TODO: Change this to best
     # orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/wrapper_bsm4t_nuflows/nuflows/configs/", file_name="old_conf.yaml", ckpt_flag="*last*")
     
     log.info("Loading best checkpoint")
@@ -67,9 +67,8 @@ def main(cfg: DictConfig) -> None:
 
         log.info("Saving Outputs")
         Path("outputs").mkdir(exist_ok=True, parents=True)
-        Path("outputs_test_export").mkdir(exist_ok=True, parents=True)
         name = dataset.replace(".h5","")
-        with h5py.File(f"outputs_test_export/{name}_evt.h5", mode="w") as file:
+        with h5py.File(f"outputs/{name}.h5", mode="w") as file:
             for key in comb_dict.keys():
                 file.create_dataset(key, data=to_np(comb_dict[key]))
 

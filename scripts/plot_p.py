@@ -101,7 +101,329 @@ model_files_reco = [
     "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/all_nus_toms_recoleps_all_ord/outputs/312443_all_test_evt.h5",
 ]
 
+data_files_reco_mc20 = [
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522036_all_test.h5",
+]
 
+model_files_reco_mc20 = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad/outputs/mc23a_522036_all_test.h5"
+]
+
+data_files_reco_mc20_drop4 = [
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_pordered/mc23a_522036_all_test.h5",
+]
+
+model_files_reco_mc20_drop4 = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/mc23a_522036_all_test.h5"
+]
+
+model_files_reco_mc20_onlydilep = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/mc23a_522036_all_test.h5",
+]
+
+data_files_reco_mc20_nojetcut = [
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_nojetcuts/mc23a_522036_all_test.h5",
+]
+
+model_files_reco_mc20_nojetcut = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/mc23a_522036_all_test.h5",
+]
+
+model_files_reco_mc20_nojetcut_only2 = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525358_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_522028_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601354_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525359_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525955_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525360_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_602636_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525357_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601352_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_602635_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601229_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601353_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601230_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601355_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_523243_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_601351_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_522040_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_602638_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_602637_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_700997_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_522032_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_525361_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_522024_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/mc23a_522036_all_test.h5",
+]
+
+data_files_mc20_stat = [
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410558_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412069_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410156_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/346344_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407343_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412043_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410654_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410464_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411037_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410655_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410218_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411035_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411073_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411078_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412068_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410465_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412002_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411086_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411076_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410470_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410157_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411036_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410155_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411085_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410482_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412071_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410647_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410472_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410220_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411087_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410646_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/346345_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407342_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412070_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407350_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407344_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410560_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/412067_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411077_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/410219_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/411074_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_toms_stat/407348_all_test.h5",
+]
+
+model_files_mc20_stat = [
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410558_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412069_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410156_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/346344_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407343_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412043_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410654_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410464_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411037_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410655_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410218_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411035_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411073_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411078_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412068_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410465_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412002_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411086_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407349_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411076_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410470_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410157_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411036_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410155_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411085_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410482_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412071_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410647_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410472_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410220_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411087_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410646_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/346345_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407342_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412070_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407350_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407344_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410560_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/412067_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411077_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/410219_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/411074_all_test.h5",
+    "/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/407348_all_test.h5",
+]
+
+data_files_reco_mc20_zprime = [
+    "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_mc20_zprime/zprime_all_test.h5",
+]
+
+model_files_reco_mc20_zprime = [
+    '/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem/nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs_zprime/zprime_all_test.h5'
+]
 # data_files_reco = [
 #      "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_tom_reco_leps_allpordered/zprime_all.h5"]
     #   "/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_tom_reco_leps_allpordered_test/312441_all_test_evt.h5"]
@@ -118,27 +440,43 @@ model_dir_reco_all_order = 'nu2flows_models/all_nus_toms_recoleps_all_ord/output
 scaling_all_ordered = '/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/outputs_tom_reco_leps_allpordered_test/scale_dict.json'
 plot_zprime = 'zprime_plots'
 dir_ex = '/home/users/s/schroeer/PhD_scripts/bsm4top-mva_onefile/ex_plots'
+model_dir_pordered_mc20_regrad = 'nu2flows_models/mc20_tom_allnus_req_grad/outputs/plots_hists'
+model_dir_pordered_mc20_drop4_regrad = 'nu2flows_models/mc20_tom_allnus_drop4_req_grad/outputs/plots_hists'
+model_dir_pordered_mc20_onlydilep_regrad = 'nu2flows_models/mc20_tom_allnus_req_grad_onlydilep/outputs/plots_hists'
+model_dir_nojetcut_mc20_reqgrad = "nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/plots_hists"
+model_dir_nojetcut_mc20_only2 = "nu2flows_models/mc20_tom_allnus_nojetcut_only2/outputs/plots_hists"
+model_dir_nojetcut_zprime = "nu2flows_models/mc20_tom_allnus_req_grad_nojetcut/outputs/plots_hists_zprime"
+model_dir_mc20_stat = "nu2flows_models/mc20_tom_allnus_req_grad_stat/outputs/plots_hists"
 
 var_bins = {
-    "energy" : np.linspace(0, 1000, 20),
-    "px" : np.linspace(-600, 1500, 20),#-600, 600, 20),
-    "py" : np.linspace(-600, 600, 20),
-    "pz" : np.linspace(-600, 600, 20),
-    "2D_energy" : np.linspace(0, 250, 12),
-    "2D_px" : np.linspace(-250, 250, 12),
-    "2D_py" : np.linspace(-250, 250, 12),
-    "2D_pz" : np.linspace(-250, 250, 12),
+    "energy" : np.linspace(0, 800, 30),
+    "px" : np.linspace(-300, 300, 30),#-600, 600, 30),
+    "py" : np.linspace(-300, 300, 30),
+    "pz" : np.linspace(-500, 500, 30),
+    "pt" : np.linspace(0, 500, 30),#-600, 600, 30),
+    "eta" : np.linspace(-10,10, 30),
+    "phi" : np.linspace(-3.5, 3.5, 20),
+    "2D_energy" : np.linspace(0, 250, 20),
+    "2D_px" : np.linspace(-100, 100, 50),
+    "2D_py" : np.linspace(-250, 250, 30),
+    "2D_pz" : np.linspace(-250, 250, 30),
     "W_mass": np.linspace(0, 200, 30),
     "top_mass": np.linspace(0, 3500, 30),
 }
 
 def DeltaR(vec1, vec2):
     if vec1[0] != 0.0 and vec2[0] != 0.0:
-        if vec1[2] == vec2[2] and vec1[3] == vec2[3]:
-            return np.sqrt((vec1[0] - vec2[0])**2 + (vec1[1] - vec2[1])**2)
+        if vec1[2] == vec2[2]: #and vec1[3] == vec2[3]:
+            DelR = np.sqrt((vec1[0] - vec2[0])**2 + (vec1[1] - vec2[1])**2)
+            if DelR < 0.3:
+                return DelR
+            else:
+                return 999.
     return 999.
 
 CalcDeltaR = np.frompyfunc(DeltaR, 2, 1)
+
+
 
 class Plotter:
     def __init__(self, data_files, model_files, model_dir, scale_dict = None):
@@ -157,8 +495,9 @@ class Plotter:
                 self.scale_dict = json.load(sc)
 
     def Run(self):
-        self.nutruths, self.nuflows = self.get_truth_flows()
-        self.topmasses, self.wmasses = self.get_top_w_masses()
+        n_tot = 15_000
+        self.nutruths, self.nuflows = self.get_truth_flows(n_tot)
+        # self.topmasses, self.wmasses = self.get_top_w_masses()
 
     def plot_inputs(self):
         inputs = {}
@@ -322,7 +661,10 @@ class Plotter:
     def plot_neutrino_quantities(self):
         for i in range(self.total_neutrino_n):
             for j in range(i+1):
+                # for q in [("phi","$\\phi$")]:
                 for q in [("energy", "Energy [MeV]"), ("px","$p_x$ [MeV]"), ("py","$p_y$ [MeV]"), ("pz","$p_z$ [MeV]")]:
+                # for q in [("pt","$p_T$ [MeV]"), ("eta","$\\eta$"), ("phi","$\\phi$")]:
+                    print(f"plot var {q[0]}")
                     if len(self.nutruths[f"nutruth_{i}"][f"nu_{j}"]) == 0:
                         continue
                     if q[0] == "energy":
@@ -333,13 +675,22 @@ class Plotter:
                         neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].py, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].py
                     elif q[0] == "pz":
                         neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].pz, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].pz
+                    elif q[0] == "pt":
+                        neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].pt, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].pt
+                    elif q[0] == "eta":
+                        neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].eta, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].eta
+                    elif q[0] == "phi":
+                        neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].phi, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].phi
                     # exit()
+                    print(f"min = {min(neutr_flow.flatten())} and max = {max(neutr_flow.flatten())}")
                     tag = "$\\sqrt{s}=13$ TeV, "+ f"{i+1} neutrinos, neutrino {j+1}" + "\n$\\bar{t}t$, $f_{c}=0.018$"
+                    # neutr_flow = neutr_flow[neutr_truth < -240]
+                    # neutr_truth = neutr_truth[neutr_truth < -240]
                     plot_histo = HistogramPlot(
                         n_ratio_panels=1,
                         ylabel="Number of jets",
                         xlabel=q[1],
-                        logy=False,
+                        logy=True,
                         leg_ncol=1,
                         figsize=(5.5, 4.5),
                         bins=var_bins[q[0]],
@@ -373,6 +724,50 @@ class Plotter:
                             ),
                             key=f"flow_{fl}"
                         )
+                    mask = neutr_truth != 0.
+                    neutr_truth = neutr_truth[mask]
+                    # mask = neutr_flow != 0.
+                    neutr_flow = neutr_flow[mask]
+
+                    plot_histo_masked = HistogramPlot(
+                        n_ratio_panels=1,
+                        ylabel="Number of jets",
+                        xlabel=q[1],
+                        logy=True,
+                        leg_ncol=1,
+                        figsize=(5.5, 4.5),
+                        bins=var_bins[q[0]],
+                        y_scale=1.5,
+                        norm=False,
+                        underoverflow=True,
+                        atlas_second_tag=tag,
+                    )
+                    if sum(neutr_truth != 0.) > 0:
+                        h = Histogram(
+                                neutr_truth,
+                                label="$\\nu$ truth",
+                                # colour="red",
+                                ratio_group=q[0],
+                                colour="grey",
+                                alpha=0.5,
+                                histtype="stepfilled", 
+                                linestyle="-"
+                            )
+                        plot_histo_masked.add(
+                            h,
+                            reference = True,
+                        )
+                    for fl in range(neutr_flow.shape[-1]):
+                        plot_histo_masked.add(
+                            Histogram(
+                                neutr_flow[:,fl],
+                                label="$\\nu$-flow",
+                                colour="blue",
+                                ratio_group=q[0],
+                                linewidth=0.5,
+                            ),
+                            key=f"flow_{fl}"
+                        )
                     # Add the histograms
                     
                     # plot_histo.add(
@@ -386,7 +781,9 @@ class Plotter:
                     # )
 
                     draw_n(plot_histo)
+                    draw_n(plot_histo_masked)
                     plot_histo.savefig(self.plot_dir / f"{q[0]}_nneutr_{i+1}_n{j+1}.png", transparent=False)
+                    plot_histo_masked.savefig(self.plot_dir / f"{q[0]}_nneutr_{i+1}_n{j+1}_masked.png", transparent=False)
 
     def plot_neutrino_quantities_per_event(self):
         for i in range(self.total_neutrino_n):
@@ -407,7 +804,7 @@ class Plotter:
                     plot_dir = Path(f"{self.plot_dir}/events_{i}_neutrinos_neutr_{j}")
                     plot_dir.mkdir(parents=True, exist_ok=True)
                     tag = "$\\sqrt{s}=13$ TeV, "+ f"{i+1} neutrinos, neutrino {j+1}" + "\n$\\bar{t}t$, $f_{c}=0.018$"
-                    for k in range(len(neutr_truth)):
+                    for k in range(len(neutr_flow)):
                         plot_histo = HistogramPlot(
                             n_ratio_panels=0,
                             ylabel="Normalised number of jets",
@@ -447,12 +844,14 @@ class Plotter:
                             )
                         )
                         plot_histo.draw()
+                        print(f"{plot_dir}/{q[0]}_nneutr_{i+1}_n{j+1}_event_{rand_idx[k]}.png")
                         plot_histo.savefig(plot_dir / f"{q[0]}_nneutr_{i+1}_n{j+1}_event_{rand_idx[k]}.png", transparent=False)
     
     def plot_neutrino_quantities_2D(self):
         for i in range(self.total_neutrino_n):
             for j in range(i+1):
-                for q in [("2D_energy", "Energy [MeV]"), ("2D_px","$p_x$ [MeV]"), ("2D_py","$p_y$ [MeV]"), ("2D_pz","$p_z$ [MeV]")]:
+                # for q in [("2D_energy", "Energy [MeV]"), ("2D_px","$p_x$ [MeV]"), ("2D_py","$p_y$ [MeV]"), ("2D_pz","$p_z$ [MeV]")]:
+                for q in [("2D_px","$p_x$ [MeV]")]:
                     if len(self.nutruths[f"nutruth_{i}"][f"nu_{j}"]) == 0:
                         continue
                     if q[0] == "2D_energy":
@@ -464,100 +863,81 @@ class Plotter:
                     elif q[0] == "2D_pz":
                         neutr_truth, neutr_flow = self.nutruths[f"nutruth_{i}"][f"nu_{j}"].pz, self.nuflows[f"nuflows_{i}"][f"nu_{j}"].pz
 
-                    # Initialise the figure
-                    # fig, ax = plt.subplots(1, 1, figsize=(6, 5))
-                    # hist, xbins, ybins, _ = ax.hist2d(
-                    #     neutr_flow.flatten(),
-                    #     np.repeat(neutr_truth, len(neutr_flow[0]), axis=-1).flatten(),
-                    #     bins=var_bins[q[0]],
-                    #     # weights=weights,
-                    #     cmap="coolwarm",
-                    #     norm="log"
-                    # )
-                    
-                    # for yb in range(len(ybins)-1):
-                    #     for xb in range(len(xbins)-1):
-                    #         ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist.T[yb,xb]/sum(hist.flatten()), 2), 
-                    #                 color="black", ha="center", va="center", fontweight="bold")
-                    #           # # Save the image
-                    # ax.set_xlabel(f"$\\nu$ flows {q[1]}")
-                    # ax.set_ylabel(f"$\\nu$ truth {q[1]}")
-                    # ax.set_title(f"{i} neutrinos, neutrino {j}, normed over truth values")
-                    # fig.tight_layout()
-                    # fig.savefig(f"{self.plot_dir}/plot_{q[0]}_n_neutr_{i}_n{j}")
-                    # plt.close(fig)
-                    
-                    fig, ax = plt.subplots(1, 1, figsize=(6, 5))
-                    
-                    x = neutr_flow.flatten()
-                    y = np.repeat(neutr_truth, len(neutr_flow[0]), axis=-1).flatten()
-                    # x[x>var_bins[q[0]][-1]] = var_bins[q[0]][-1]
-                    # x[x<var_bins[q[0]][0]] = var_bins[q[0]][0]
-                    # y[y>var_bins[q[0]][-1]] = var_bins[q[0]][-1]
-                    # y[y<var_bins[q[0]][0]] = var_bins[q[0]][0]
+                    self.plot_2D_hist(neutr_flow, neutr_truth, i, j, q, f"plot_{q[0]}_n_neutr_{i}_n{j}")
+                    mask = neutr_truth != 0.
+                    neutr_truth = neutr_truth[mask]
+                    neutr_flow = neutr_flow[mask]
+                    self.plot_2D_hist(neutr_flow, neutr_truth, i, j, q, f"plot_{q[0]}_n_neutr_{i}_n{j}_masked")
 
-                    hist, xbins, ybins = np.histogram2d(
-                        x,
-                        y,
-                        bins=var_bins[q[0]],
-                    )
-                    c = ax.pcolor(xbins, ybins, hist.T/sum(hist.flatten()), cmap="coolwarm")
-                    fig.colorbar(c, ax=ax)
-                    ax.set_xlabel(f"$\\nu$ flows {q[1]}")
-                    ax.set_ylabel(f"$\\nu$ truth {q[1]}")
-                    ax.set_title(f"{i} neutrinos, neutrino {j}")
 
-                    if len(xbins) < 11 and len(ybins) < 11:
-                        for yb in range(len(ybins)-1):
-                            for xb in range(len(xbins)-1):
-                                ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist[xb,yb]/sum(hist.flatten()), 2), 
-                                        color="black", ha="center", va="center", fontweight="bold")
-                    fig.tight_layout()
-                    fig.savefig(f"{self.plot_dir}/plot_{q[0]}_n_neutr_{i}_n{j}")
-                    plt.close(fig)
+    def plot_2D_hist(self, neutr_flow, neutr_truth, i, j, q, plot_name):
+        fig, ax = plt.subplots(1, 1, figsize=(6, 5))
+                        
+        x = neutr_flow.flatten()
+        y = np.repeat(neutr_truth, len(neutr_flow[0]), axis=-1).flatten()
 
-                    hist_norm_pr = (hist.T/hist.sum(axis=1)).T
-                    hist_norm_tr = (hist/hist.T.sum(axis=1))
+        hist, xbins, ybins = np.histogram2d(
+            x,
+            y,
+            bins=var_bins[q[0]],
+        )
+        c = ax.pcolor(xbins, ybins, hist.T/sum(hist.flatten()), cmap="coolwarm")
+        fig.colorbar(c, ax=ax)
+        ax.set_xlabel(f"$\\nu$ flows {q[1]}")
+        ax.set_ylabel(f"$\\nu$ truth {q[1]}")
+        ax.set_title(f"{i} neutrinos, neutrino {j}")
 
-                    # # Axis labels and titles
-                    ax.set_xlabel(f"$\\nu$ flows {q[1]}")
-                    ax.set_ylabel(f"$\\nu$ truth {q[1]}")
-                    ax.set_title(f"{i} neutrinos, neutrino {j}")
+        if len(xbins) < 11 and len(ybins) < 11:
+            for yb in range(len(ybins)-1):
+                for xb in range(len(xbins)-1):
+                    ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist[xb,yb]/sum(hist.flatten()), 2), 
+                            color="black", ha="center", va="center", fontweight="bold")
+        fig.tight_layout()
+        fig.savefig(f"{self.plot_dir}/{plot_name}")
+        plt.close(fig)
 
-                    fig, ax = plt.subplots(1, 1, figsize=(6, 5))
-                    c = ax.pcolor(xbins, ybins, hist_norm_tr.T, cmap="coolwarm")
-                    fig.colorbar(c, ax=ax)
-                    ax.set_xlabel(f"$\\nu$ flows {q[1]}")
-                    ax.set_ylabel(f"$\\nu$ truth {q[1]}")
-                    ax.set_title(f"{i} neutrinos, neutrino {j}, normed over truth values")
+        hist_norm_pr = (hist.T/hist.sum(axis=1)).T
+        hist_norm_tr = (hist/hist.T.sum(axis=1))
 
-                    if len(xbins) < 11 and len(ybins) < 11:
-                        for yb in range(len(ybins)-1):
-                            for xb in range(len(xbins)-1):
-                                ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist_norm_tr[xb,yb], 2), 
-                                        color="black", ha="center", va="center", fontweight="bold")
-                    fig.tight_layout()
-                    fig.savefig(f"{self.plot_dir}/plot_{q[0]}_n_neutr_{i}_n{j}_norm_tr")
-                    plt.close(fig)
+        # # Axis labels and titles
+        ax.set_xlabel(f"$\\nu$ flows {q[1]}")
+        ax.set_ylabel(f"$\\nu$ truth {q[1]}")
+        ax.set_title(f"{i} neutrinos, neutrino {j}")
 
-                    fig, ax = plt.subplots(1, 1, figsize=(6, 5))
-                    c = ax.pcolor(xbins, ybins, hist_norm_pr.T, cmap="coolwarm")
-                    fig.colorbar(c, ax=ax)
-                    ax.set_xlabel(f"$\\nu$ flows {q[1]}")
-                    ax.set_ylabel(f"$\\nu$ truth {q[1]}")
-                    ax.set_title(f"{i} neutrinos, neutrino {j}, normed over predicted values")
+        fig, ax = plt.subplots(1, 1, figsize=(6, 5))
+        c = ax.pcolor(xbins, ybins, hist_norm_tr.T, cmap="coolwarm")
+        fig.colorbar(c, ax=ax)
+        ax.set_xlabel(f"$\\nu$ flows {q[1]}")
+        ax.set_ylabel(f"$\\nu$ truth {q[1]}")
+        ax.set_title(f"{i} neutrinos, neutrino {j}, normed over truth values")
 
-                    if len(xbins) < 11 and len(ybins) < 11:
-                        for yb in range(len(ybins)-1):
-                            for xb in range(len(xbins)-1):
-                                ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist_norm_pr[xb,yb], 2), 
-                                        color="black", ha="center", va="center", fontweight="bold")
+        if len(xbins) < 11 and len(ybins) < 11:
+            for yb in range(len(ybins)-1):
+                for xb in range(len(xbins)-1):
+                    ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist_norm_tr[xb,yb], 2), 
+                            color="black", ha="center", va="center", fontweight="bold")
+        fig.tight_layout()
+        fig.savefig(f"{self.plot_dir}/{plot_name}_norm_tr")
+        plt.close(fig)
 
-                    fig.tight_layout()
-                    fig.savefig(f"{self.plot_dir}/plot_{q[0]}_n_neutr_{i}_n{j}_norm_pr.pdf")
-                    plt.close(fig)
+        fig, ax = plt.subplots(1, 1, figsize=(6, 5))
+        c = ax.pcolor(xbins, ybins, hist_norm_pr.T, cmap="coolwarm")
+        fig.colorbar(c, ax=ax)
+        ax.set_xlabel(f"$\\nu$ flows {q[1]}")
+        ax.set_ylabel(f"$\\nu$ truth {q[1]}")
+        ax.set_title(f"{i} neutrinos, neutrino {j}, normed over predicted values")
 
-    def get_truth_flows(self):
+        if len(xbins) < 11 and len(ybins) < 11:
+            for yb in range(len(ybins)-1):
+                for xb in range(len(xbins)-1):
+                    ax.text(xbins[xb]+(xbins[xb+1]-xbins[xb])/2,ybins[yb]+(xbins[xb+1]-xbins[xb])/2, np.round(hist_norm_pr[xb,yb], 2), 
+                            color="black", ha="center", va="center", fontweight="bold")
+
+        fig.tight_layout()
+        fig.savefig(f"{self.plot_dir}/{plot_name}_norm_pr.pdf")
+        plt.close(fig)
+
+    def get_truth_flows(self,n_tot=None):
         nuflows = {}
         nutruths = {}
         for i in range(self.total_neutrino_n):
@@ -587,29 +967,34 @@ class Plotter:
                 n, i = self.get_n_i(k)
                 mask_data_n = (mask_data.sum(axis=-1) == n+1)
                 if len(nutruths[f"nutruth_{n}"][f"nu_{i}"]) == 0:
-                    pt = data_file["delphes"]["neutrinos"]["pt"][mask_data_n][..., i]/1e3
+                    pt = data_file["delphes"]["neutrinos"]["pt"][mask_data_n][:n_tot,..., i]/1e3
                     nutruths[f"nutruth_{n}"][f"nu_{i}"] = {
                             "pt": pt,
-                            "eta": data_file["delphes"]["neutrinos"]["eta"][mask_data_n][..., i],
-                            "phi": data_file["delphes"]["neutrinos"]["phi"][mask_data_n][..., i],
-                            "eventNumber": data_file["delphes"]["eventNumber"][mask_data_n][:],
+                            "eta": data_file["delphes"]["neutrinos"]["eta"][mask_data_n][:n_tot,..., i],
+                            "phi": data_file["delphes"]["neutrinos"]["phi"][mask_data_n][:n_tot,..., i],
+                            # "eventNumber": data_file["delphes"]["eventNumber"][mask_data_n][:],
                         }
-                    px =  model_file[f"n_neutrinos_{n}_neutrino_{i}"][..., 0]/1e3
+                    px =  model_file[f"n_neutrinos_{n}_neutrino_{i}"][:n_tot,..., 0]/1e3
                     nuflows[f"nuflows_{n}"][f"nu_{i}"] = {
                             "px": px,
-                            "py": model_file[f"n_neutrinos_{n}_neutrino_{i}"][..., 1]/1e3,
-                            "pz": model_file[f"n_neutrinos_{n}_neutrino_{i}"][..., 2]/1e3,
-                            "eventNumber": model_file[f"n_neutrinos_{n}_evtNum"][:],
+                            "py": model_file[f"n_neutrinos_{n}_neutrino_{i}"][:n_tot,..., 1]/1e3,
+                            "pz": model_file[f"n_neutrinos_{n}_neutrino_{i}"][:n_tot,..., 2]/1e3,
+                            # "eventNumber": model_file[f"n_neutrinos_{n}_evtNum"][:],
                         }
 
                 else:
                     for key in nutruths[f"nutruth_{n}"][f"nu_{i}"].keys():
                         if key == "pt":
-                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]/1e3), axis=-1)
+                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][:n_tot,..., i]/1e3), axis=-1)
+                        # elif key == "eventNumber":
+                        #     nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["eventNumber"][mask_data_n][:]), axis=-1)
                         else:
-                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][..., i]), axis=-1)
+                            nutruths[f"nutruth_{n}"][f"nu_{i}"][key] = np.concatenate((nutruths[f"nutruth_{n}"][f"nu_{i}"][key], data_file["delphes"]["neutrinos"][key][mask_data_n][:n_tot,..., i]), axis=-1)
                     for num, key in enumerate(nuflows[f"nuflows_{n}"][f"nu_{i}"].keys()):
-                        nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], model_file[f"n_neutrinos_{n}_neutrino_{i}"][..., num]/1e3), axis=-2)
+                        # if key == "eventNumber":
+                        #     nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], model_file[f"n_neutrinos_{n}_evtNum"][:]), axis=-1)
+                        # else:
+                        nuflows[f"nuflows_{n}"][f"nu_{i}"][key] = np.concatenate((nuflows[f"nuflows_{n}"][f"nu_{i}"][key], model_file[f"n_neutrinos_{n}_neutrino_{i}"][:n_tot,..., num]/1e3), axis=-2)
             model_file.close()
             data_file.close()
         for k in nutruths.keys():
@@ -680,6 +1065,7 @@ class Plotter:
                         leps_truth = vector.array({n: d_file["delphes"]["truth_leptons"][n][:,:4][mask_n] for n in d_file["delphes"]["truth_leptons"].dtype.names})
                         leps["TopIndex"] = np.zeros_like(leps["pt"])
                         leps["pdgId"] = np.zeros_like(leps["pt"])
+                        leps["mask"] = leps["mask"].astype(int)
                         leps = vector.array(leps)
                         leps = self.reco_truth_matching(leps_reco=leps, leps_truth=leps_truth)
                     else:
@@ -865,7 +1251,8 @@ class Plotter:
         leps_reco["type"][np.abs(leps_reco["type"]) == 13] = 1.
         for i in range(len(leps_reco)):
             pairs = []
-            DeltaR = np.ma.array(CalcDeltaR.outer(np.array(leps_truth[i])[["eta", "phi", "charge", "type"]], np.array(leps_reco[i])[["eta", "phi", "charge", "type"]]))
+            DeltaR = np.ma.array(CalcDeltaR.outer(np.array(leps_truth[i])[["eta", "phi", "type"]], np.array(leps_reco[i])[["eta", "phi", "type"]]))
+            # DeltaR = np.ma.array(CalcDeltaR.outer(np.array(leps_truth[i])[["eta", "phi", "charge", "type"]], np.array(leps_reco[i])[["eta", "phi", "charge", "type"]]))
             DeltaR[DeltaR == 999.] = np.ma.masked
             pairs = find_mins(DeltaR, pairs)
             if len(pairs) > 0:
@@ -891,10 +1278,17 @@ def find_mins(DeltaR, pairs):
 
 if __name__ == "__main__":
     # plotter = Plotter(data_files_true, model_files_true, model_dir_true)
-    plotter = Plotter(data_files_reco, model_files_reco, dir_ex) # plot_zprime) #, scaling_all_ordered)
+    # plotter = Plotter(data_files_reco_mc20, model_files_reco_mc20, model_dir_pordered_mc20_regrad) # plot_zprime) #, scaling_all_ordered)
+    # plotter = Plotter(data_files_reco_mc20_drop4, model_files_reco_mc20_drop4, model_dir_pordered_mc20_drop4_regrad)
+    # plotter = Plotter(data_files_reco_mc20, model_files_reco_mc20_onlydilep, model_dir_pordered_mc20_onlydilep_regrad)
+    # plotter = Plotter(data_files_reco_mc20_nojetcut, model_files_reco_mc20_nojetcut, model_dir_nojetcut_mc20_reqgrad)
+    # plotter = Plotter(data_files_reco_mc20_zprime, model_files_reco_mc20_zprime, model_dir_nojetcut_zprime)
+    # plotter = Plotter(data_files_reco_mc20_nojetcut, model_files_reco_mc20_nojetcut_only2, model_dir_nojetcut_mc20_only2)
+    plotter = Plotter(data_files_mc20_stat, model_files_mc20_stat, model_dir_mc20_stat)
+
     plotter.Run()
     # plotter.plot_inputs()
     # plotter.plot_masses() 
-    # plotter.plot_neutrino_quantities()
-    # plotter.plot_neutrino_quantities_2D()
+    plotter.plot_neutrino_quantities()
+    plotter.plot_neutrino_quantities_2D()
     # plotter.plot_neutrino_quantities_per_event()
