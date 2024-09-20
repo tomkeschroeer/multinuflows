@@ -18,6 +18,7 @@ class NuFlows(pl.LightningModule):
     def __init__(
         self,
         *,
+        N_flows: int,
         input_dimensions: dict,
         target_dimensions: dict,
         embed_config: dict,
@@ -50,7 +51,7 @@ class NuFlows(pl.LightningModule):
 
         # Initialise the transformer vector encoder
         self.transformer = TransformerVectorEncoder(**transformer_config)
-        dim = self.transformer.dim
+        dim = self.transformer.inpt_dim
 
         # Record the input dimensions and initialise an embedding network for each
         for key, inpt_dim in input_dimensions.items():
@@ -60,12 +61,14 @@ class NuFlows(pl.LightningModule):
         # Create the normalisation layer for the targets
         self.flows = T.nn.ModuleList([])
         self.target_norms = T.nn.ModuleList([])
+        self.stopping = []
         # target_dim = sum(target_dimensions.values())
-        self.N_neutr = 4
-        for flow_n in range(self.N_neutr):
+        self.N_neutr = range(N_flows) if isinstance(N_flows, int) else N_flows #4
+        # self.target_norms.append(None)
+        # self.flows.append(None)
+        for flow_n in self.N_neutr:
             target_dim = sum(target_dimensions[f"flow_{flow_n}"].values())
             self.target_norms.append(IterativeNormLayer(target_dim))
-
             # Initialise the normalising flow
             self.flows.append(rqs_flow(xz_dim=target_dim, ctxt_dim=dim, **flow_config))
 
@@ -115,7 +118,7 @@ class NuFlows(pl.LightningModule):
 
     def get_targets(self, targets: dict, targ_dim) -> T.Tensor:
         """Unpack the target dictionary as a single tensor."""
-        return self.target_norms[targ_dim-1](T.cat(tuple(list(targets.values())[:targ_dim]), dim=-1))
+        return self.target_norms[self.N_neutr.index(targ_dim-1)](T.cat(tuple(list(targets.values())[:targ_dim]), dim=-1))
 
     def pack_outputs(self, outputs: T.Tensor, ndim) -> dict:
         """Pack the targets of the flow into a dictionary."""
@@ -135,21 +138,23 @@ class NuFlows(pl.LightningModule):
     def _shared_step(self, sample: tuple) -> T.Tensor:
         """Shared step for training and validation."""
         # Unpack the sample
-        inputs, targets, _, n_neutrinos = sample
+        inputs, targets, _, n_neutrinos, _ = sample
 
         # Get the context and the flattened targets
         ctxt = self.get_context(inputs)
         # Pass through the flow and get the log likelihood loss
+        loss_per_flow = {}
         flow_loss = 0
-        for i in range(1, self.N_neutr+1):
+        for flow in self.N_neutr:
+            i = flow+1
             n_neu_mask = n_neutrinos == i
             if sum(n_neu_mask) != 0:
                 targets_masked = {k: v[n_neu_mask] for k, v in zip(list(targets.keys())[:i], list(targets.values())[:i])}
                 targ_n = self.get_targets(targets_masked, i)
-                flow_loss_i = self.flows[i-1].forward_kld(targ_n[...,:sum(self.target_dimensions[f"flow_{i-1}"].values())], context=ctxt[n_neu_mask])
+                flow_loss_i = self.flows[self.N_neutr.index(flow)].forward_kld(targ_n[...,:sum(self.target_dimensions[f"flow_{i-1}"].values())], context=ctxt[n_neu_mask])
+                loss_per_flow[f"flow_{i-1}"] = flow_loss_i
                 flow_loss = flow_loss + flow_loss_i
-        self.log(f"train/flow_loss_{i}", flow_loss_i)
-        return flow_loss
+        return flow_loss, loss_per_flow
 
     def sample(self, inputs: dict, n_neutrinos, evtNum, samples_per_event: int = 256) -> dict:
         """Generate many points per sample."""
@@ -159,14 +164,16 @@ class NuFlows(pl.LightningModule):
         ctxt = ctxt.repeat_interleave(samples_per_event, dim=0)
         out_dict = {}
         # Sample from the flow, undo normalisation and reshape
-        for i in range(1, self.N_neutr + 1):
+        # for i in range(1, self.N_neutr + 1):
+        for flow in self.N_neutr:
+            i = flow+1
             n_neu_mask = n_neutrinos == i
             if sum(n_neu_mask) != 0:
                 evtNum_masked = evtNum[n_neu_mask]
                 n_neu_mask = n_neu_mask.repeat_interleave(samples_per_event, dim=0)
                 ctxt_masked = ctxt[n_neu_mask]
-                sampled, log_probs = self.flows[i-1].sample(ctxt_masked.shape[0], ctxt_masked)
-                sampled = self.target_norms[i-1].reverse(sampled)
+                sampled, log_probs = self.flows[self.N_neutr.index(flow)].sample(ctxt_masked.shape[0], ctxt_masked)
+                sampled = self.target_norms[self.N_neutr.index(flow)].reverse(sampled)
                 sampled = sampled.view(-1, samples_per_event, sampled.shape[-1])
                 log_probs = log_probs.view(-1, samples_per_event)
 
@@ -183,10 +190,19 @@ class NuFlows(pl.LightningModule):
         return tuple(sample_dict.values())
 
     def training_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:
-        return self._shared_step(batch)
+        flow_loss, loss_per_flow = self._shared_step(batch)
+        for i, loss in loss_per_flow.items():
+            self.log(f"train/{i}_loss", loss)
+            self.loss_per_flow = loss_per_flow
+        self.log("train/total_loss", flow_loss)
+        return flow_loss
 
     def validation_step(self, batch: tuple, batch_idx: int) -> T.Tensor:
-        return self._shared_step(batch)
+        flow_loss, loss_per_flow = self._shared_step(batch)
+        for i, loss in loss_per_flow.items():
+            self.log(f"valid/{i}_loss", loss)
+        self.log("valid/total_loss", flow_loss)
+        return flow_loss
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> dict:
         """Single prediction step which add generates samples."""

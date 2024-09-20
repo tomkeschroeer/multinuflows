@@ -1,0 +1,37 @@
+# Allows hydra to open up in the original folder of the run
+defaults:
+  - paths: default.yaml
+  - hydra: default.yaml
+  - _self_
+
+datasets:
+  - mc23a_525360_all_test.h5
+  - mc23a_602638_all_test.h5
+  - mc23a_602637_all_test.h5
+  - mc23a_602635_all_test.h5
+  - mc23a_522036_all_test.h5
+  - mc23a_525358_all_test.h5
+  - mc23a_522040_all_test.h5
+  - mc23a_522024_all_test.h5
+  - mc23a_601351_all_test.h5
+  - mc23a_522032_all_test.h5
+  - mc23a_601230_all_test.h5
+  - mc23a_525955_all_test.h5
+  - mc23a_601353_all_test.h5
+  - mc23a_525357_all_test.h5
+  - mc23a_601229_all_test.h5
+  - mc23a_601355_all_test.h5
+  - mc23a_601354_all_test.h5
+  - mc23a_523243_all_test.h5
+  - mc23a_525359_all_test.h5
+  - mc23a_602636_all_test.h5
+  - mc23a_601349_all_test.h5
+  - mc23a_522028_all_test.h5
+  - mc23a_700997_all_test.h5
+  - mc23a_525361_all_test.h5
+  - mc23a_601352_all_test.h5
+
+# The name of the model to export
+network_name: mc20_tom_allnus_req_grad
+project_name: nu2flows_models
+batch_size: 512

@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 
 
 @hydra.main(
-    version_base=None, config_path=str(root / "configs"), config_name="train_two_reco.yaml"
+    version_base=None, config_path=str(root / "configs"), config_name="train_two.yaml"
 )
 def main(cfg: DictConfig) -> None:
     log.info("Setting up full job config")

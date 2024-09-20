@@ -1,48 +1,48 @@
-# Allows hydra to open up in the original folder of the run
-defaults:
-  - paths: default_allord.yaml
-  - hydra: default.yaml
-  - _self_
+# # Allows hydra to open up in the original folder of the run
+# defaults:
+#   - paths: default_allord.yaml
+#   - hydra: default.yaml
+#   - _self_
 
-datasets:
-  # - zprime_all.h5
-  - 410558_all_test.h5
-  - 312445_all_test.h5
-  - 410156_all_test.h5
-  - 346344_all_test.h5
-  - 407343_all_test.h5
-  - 412043_all_test.h5
-  - 312443_all_test.h5
-  - 410408_all_test.h5
-  - 312444_all_test.h5
-  - 312442_all_test.h5
-  - 410218_all_test.h5
-  - 407356_all_test.h5
-  - 312440_all_test.h5
-  - 407355_all_test.h5
-  - 410465_all_test.h5
-  - 407349_all_test.h5
-  - 410470_all_test.h5
-  - 410157_all_test.h5
-  - 312441_all_test.h5
-  - 410155_all_test.h5
-  - 410482_all_test.h5
-  - 304014_all_test.h5
-  - 407354_all_test.h5
-  - 410220_all_test.h5
-  - 410646_all_test.h5
-  - 346345_all_test.h5
-  - 407342_all_test.h5
-  - 410081_all_test.h5
-  - 407350_all_test.h5
-  - 407344_all_test.h5
-  - 504346_all_test.h5
-  - 410560_all_test.h5
-  - 312446_all_test.h5
-  - 410219_all_test.h5
-  - 407348_all_test.h5  
+# datasets:
+#   # - zprime_all.h5
+#   - 410558_all_test.h5
+#   - 312445_all_test.h5
+#   # - 410156_all_test.h5
+#   # - 346344_all_test.h5
+#   # - 407343_all_test.h5
+#   # - 412043_all_test.h5
+#   # - 312443_all_test.h5
+#   # - 410408_all_test.h5
+#   # - 312444_all_test.h5
+#   # - 312442_all_test.h5
+#   # - 410218_all_test.h5
+#   # - 407356_all_test.h5
+#   # - 312440_all_test.h5
+#   # - 407355_all_test.h5
+#   # - 410465_all_test.h5
+#   # - 407349_all_test.h5
+#   # - 410470_all_test.h5
+#   # - 410157_all_test.h5
+#   # - 312441_all_test.h5
+#   # - 410155_all_test.h5
+#   # - 410482_all_test.h5
+#   # - 304014_all_test.h5
+#   # - 407354_all_test.h5
+#   # - 410220_all_test.h5
+#   # - 410646_all_test.h5
+#   # - 346345_all_test.h5
+#   # - 407342_all_test.h5
+#   # - 410081_all_test.h5
+#   # - 407350_all_test.h5
+#   # - 407344_all_test.h5
+#   # - 504346_all_test.h5
+#   # - 410560_all_test.h5
+#   # - 312446_all_test.h5
+#   # - 410219_all_test.h5
+#   # - 407348_all_test.h5  
 
-# The name of the model to export
-network_name: all_nus_toms_recoleps_all_ord
-project_name: nu2flows_models
-batch_size: 512
+# # The name of the model to export
+# network_name: all_nus_toms_recoleps_all_ord
+# project_name: nu2flows_models
+# batch_size: 512

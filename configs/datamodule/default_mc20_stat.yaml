@@ -1,0 +1,110 @@
+_target_: src.datamodules.dilepton.H5DataModule
+
+train_conf:
+  n_per_file: 130000
+  data_dir: ${paths.data_dir}
+  met_kins: px,py
+  lep_kins: px,py,pz,log_energy
+  jet_kins: px,py,pz,log_energy
+  nu_kins: px,py,pz
+  file_list:
+    - 410558_all.h5
+    - 412069_all.h5
+    - 410156_all.h5
+    - 346344_all.h5
+    - 407343_all.h5
+    - 412043_all.h5
+    - 410654_all.h5
+    - 410464_all.h5
+    - 411037_all.h5
+    - 410655_all.h5
+    - 410218_all.h5
+    - 411035_all.h5
+    - 411073_all.h5
+    - 411078_all.h5
+    - 412068_all.h5
+    - 410465_all.h5
+    - 412002_all.h5
+    - 411086_all.h5
+    - 407349_all.h5
+    - 411076_all.h5
+    - 410470_all.h5
+    - 410157_all.h5
+    - 411036_all.h5
+    - 410155_all.h5
+    - 411085_all.h5
+    - 410482_all.h5
+    - 412071_all.h5
+    - 410647_all.h5
+    - 410472_all.h5
+    - 410220_all.h5
+    - 411087_all.h5
+    - 410646_all.h5
+    - 346345_all.h5
+    - 407342_all.h5
+    - 412070_all.h5
+    - 407350_all.h5
+    - 407344_all.h5
+    - 410560_all.h5
+    - 412067_all.h5
+    - 411077_all.h5
+    - 410219_all.h5
+    - 411074_all.h5
+    - 407348_all.h5
+test_conf:
+  data_dir: ${paths.data_dir}
+  met_kins: ${..train_conf.met_kins}
+  lep_kins: ${..train_conf.lep_kins}
+  jet_kins: ${..train_conf.jet_kins}
+  nu_kins: ${..train_conf.nu_kins}
+  file_list:
+    - 410558_all_test.h5
+    - 412069_all_test.h5
+    - 410156_all_test.h5
+    - 346344_all_test.h5
+    - 407343_all_test.h5
+    - 412043_all_test.h5
+    - 410654_all_test.h5
+    - 410464_all_test.h5
+    - 411037_all_test.h5
+    - 410655_all_test.h5
+    - 410218_all_test.h5
+    - 411035_all_test.h5
+    - 411073_all_test.h5
+    - 411078_all_test.h5
+    - 412068_all_test.h5
+    - 410465_all_test.h5
+    - 412002_all_test.h5
+    - 411086_all_test.h5
+    - 407349_all_test.h5
+    - 411076_all_test.h5
+    - 410470_all_test.h5
+    - 410157_all_test.h5
+    - 411036_all_test.h5
+    - 410155_all_test.h5
+    - 411085_all_test.h5
+    - 410482_all_test.h5
+    - 412071_all_test.h5
+    - 410647_all_test.h5
+    - 410472_all_test.h5
+    - 410220_all_test.h5
+    - 411087_all_test.h5
+    - 410646_all_test.h5
+    - 346345_all_test.h5
+    - 407342_all_test.h5
+    - 412070_all_test.h5
+    - 407350_all_test.h5
+    - 407344_all_test.h5
+    - 410560_all_test.h5
+    - 412067_all_test.h5
+    - 411077_all_test.h5
+    - 410219_all_test.h5
+    - 411074_all_test.h5
+    - 407348_all_test.h5
+
+loader_conf:
+  pin_memory: True
+  batch_size: 6000
+  num_workers: 4
+
+val_frac: 0.1

@@ -1,15 +1,18 @@
 _target_: src.models.nuflows.NuFlows
 
+N_flows: 4
+
 embed_config:
   hddn_dim: 256
   num_blocks: 1
 
 transformer_config:
-  dim: 128
+  inpt_dim: 128
+  outp_dim: 128
   encoder_config:
     num_layers: 4
     num_registers: 4
-    do_packed: True
+    do_packed: False
     layer_config:
       num_heads: 8
   classattention_config:
@@ -21,7 +24,7 @@ flow_config:
   num_stacks: 8
   mlp_width: 128
   mlp_depth: 1
-  mlp_act: silu
+  mlp_act: SiLU
   tail_bound: 4.0
   dropout: 0.1
   num_bins: 8
