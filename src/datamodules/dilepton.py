@@ -1,15 +1,17 @@
 import logging
+from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
-from typing import Mapping
 
 import h5py
 import numpy as np
+
 import numpy.lib.recfunctions as rf
 import pytorch_lightning as pl
+from mltools.mltools.torch_utils import train_valid_split
+from numpy.lib.recfunctions import structured_to_unstructured as stu
 from torch.utils.data import DataLoader, Dataset
 
-from mltools.mltools.torch_utils import train_valid_split
 from src.datamodules.physics import change_from_ptetaphiE
 
 log = logging.getLogger(__name__)
@@ -23,15 +25,14 @@ class H5Dataset(Dataset):
         *,
         file_list: list,
         data_dir: str,
-        n_per_file: int = None,
+        n_per_file: int | None = None,
         table_name: str = "delphes",
         met_kins: str | list = "px,py",
         lep_kins: str | list = "px,py,pz,log_energy",
         jet_kins: str | list = "px,py,pz,log_energy",
         nu_kins: str | list = "px,py,pz",
     ) -> None:
-        """
-        Parameters
+        """Parameters
         ----------
         file_list:
             List of datasets to load
@@ -68,12 +69,14 @@ class H5Dataset(Dataset):
 
         # All data loaded from the files will be stored in these tensors
         npf = n_per_file
+        # npf = -1
         log.info(f"loading {npf} events from each files...")
         self.misc = []
         self.met = []
         self.lep = []
         self.jet = []
         self.nu = []
+        self.evtNum = []
         for file in self.file_list:
             log.info(file.name)
             with h5py.File(file, "r") as f:
@@ -85,26 +88,53 @@ class H5Dataset(Dataset):
                 )
                 self.misc_vars = ["njets", "nbjets"]
                 self.met.append(rf.structured_to_unstructured(table["MET"][:npf]))
-                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf]))
-                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf]))
+                self.lep_vars = list(table["leptons"].dtype.names)
+                if "mask" in self.lep_vars:
+                    self.lep_vars.remove("mask")
+                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf][self.lep_vars]))
+                self.jet_vars = list(table["jets"].dtype.names)
+                if "TopIndex" in self.jet_vars:
+                    self.jet_vars.remove("TopIndex")
+                if "mask" in self.jet_vars:
+                    self.jet_vars.remove("mask")
+                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf][self.jet_vars]))
+                # self.jet.append(rf.structured_to_unstructured(table["leptons"][:npf][self.lep_vars]))
                 self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
+                if "eventNumber" not in table.keys():
+                    self.evtNum.append(np.zeros(shape=(len(self.nu[-1]))))
+                else:
+                    self.evtNum.append(table["eventNumber"][:npf])
+                    print(len(self.evtNum[-1]))
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
-                self.jet_vars = table["jets"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
         self.misc = np.vstack(self.misc).astype(np.float32)
         self.met = np.vstack(self.met).astype(np.float32)
         self.lep = np.vstack(self.lep).astype(np.float32)
         self.jet = np.vstack(self.jet).astype(np.float32)
         self.nu = np.vstack(self.nu).astype(np.float32)
+        self.evtNum = np.concatenate(self.evtNum).astype(np.float32)
         log.info(f"{len(self.met)} events loaded")
 
         # Jets need to be padded so create a mask
         self.jet_mask = ~np.all(self.jet == 0, axis=-1)
-
+        
+        self.lep_mask = ~np.all(self.lep == 0, axis=-1)
+        self.n_neutrinos = np.full(self.lep_mask.shape[:-1], fill_value=-1)
+        # self.n_neutrinis = np.zeros
+        N_neutr = 4
+        for i in range(1, N_neutr+1):
+            mask = (self.lep_mask.sum(axis=-1) == i)
+            self.n_neutrinos[mask] = i
         # Neutrinos are always ordered particle -> antiparticle, so drop pdgid
         self.nu = self.nu[..., [1, 2, 3]]
         self.nu_vars = [self.nu_vars[i] for i in [1, 2, 3]]
+
+        self.n_neutrinos_truth = np.full(self.lep_mask.shape[:-1], fill_value=-1)
+        self.nu_mask = ~np.all(self.nu == 0, axis=-1)
+        for i in range(1, N_neutr+1):
+            mask = (self.nu_mask.sum(axis=-1) == i)
+            self.n_neutrinos_truth[mask] = i
 
         # Ensure that the lepton array is particle, anti (just like neutrino)
         order = np.argsort(self.lep[..., -2])  # orders by charge
@@ -134,11 +164,14 @@ class H5Dataset(Dataset):
         inputs = {
             "misc": self.misc[idx],
             "met": self.met[idx],
-            "leptons": self.lep[idx],
+            "leptons": (self.lep[idx], self.lep_mask[idx]),
             "jets": (self.jet[idx], self.jet_mask[idx]),
         }
-        targets = {"neutrino": self.nu[idx][0], "antineutrino": self.nu[idx][1]}
-        return inputs, targets
+        targets = {f"neutrino_{i}": self.nu[idx][i] for i in range(self.nu.shape[1])}
+        n_neutrinos = self.n_neutrinos[idx]
+        n_neutrinos_truth = self.n_neutrinos_truth[idx]
+        evtNumber = self.evtNum[idx]
+        return inputs, targets, n_neutrinos, n_neutrinos_truth, evtNumber
 
     def get_input_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
@@ -149,9 +182,12 @@ class H5Dataset(Dataset):
 
     def get_target_dims(self) -> tuple:
         """Return the typical dimensions of a data sample."""
+        n_neutr = len(self[0][1].keys())
         return {
-            k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
-            for k, v in self[0][1].items()
+                f"flow_{j}": {k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
+                for k, v in list(self[0][1].items())[:j+1]
+            }
+            for j in range(n_neutr)
         }
 
 
@@ -186,7 +222,7 @@ class H5DataModule(pl.LightningDataModule):
         self.miniset = H5Dataset(**mini_conf)
 
     def setup(self, stage: str) -> None:
-        if stage in ["fit", "validate"]:
+        if stage in {"fit", "validate"}:
             self.dataset = H5Dataset(**self.hparams.train_conf)
             # self.dataset.plot_variables("plots")
             self.train_set, self.valid_set = train_valid_split(
@@ -195,7 +231,7 @@ class H5DataModule(pl.LightningDataModule):
             self.n_train_samples = len(self.train_set)
             self.n_valid_samples = len(self.valid_set)
 
-        if stage in ["test", "predict"]:
+        if stage in {"test", "predict"}:
             self.test_set = H5Dataset(**self.hparams.test_conf)
             self.n_test_samples = len(self.test_set)
 

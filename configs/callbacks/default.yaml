@@ -13,6 +13,30 @@ early_stopping:
   mode: min
   patience: 300
 
+early_stopping_flow_0:
+  _target_: src.callbacks.call_backs.EarlyStoppingFlow
+  monitor: valid/flow_0_loss
+  mode: min
+  patience: 3
+
+early_stopping_flow_1:
+  _target_: src.callbacks.call_backs.EarlyStoppingFlow
+  monitor: valid/flow_1_loss
+  mode: min
+  patience: 3
+
+early_stopping_flow_2:
+  _target_: src.callbacks.call_backs.EarlyStoppingFlow
+  monitor: valid/flow_2_loss
+  mode: min
+  patience: 3
+
+early_stopping_flow_3:
+  _target_: src.callbacks.call_backs.EarlyStoppingFlow
+  monitor: valid/flow_3_loss
+  mode: min
+  patience: 3
+
 lr_monitor:
   _target_: pytorch_lightning.callbacks.LearningRateMonitor
   logging_interval: step

@@ -6,6 +6,7 @@ import logging
 
 import hydra
 import pytorch_lightning as pl
+
 import torch as T
 from omegaconf import DictConfig
 
@@ -21,13 +22,13 @@ log = logging.getLogger(__name__)
 
 
 @hydra.main(
-    version_base=None, config_path=str(root / "configs"), config_name="train.yaml"
+    version_base=None, config_path=str(root / "configs"), config_name="train_mc20_tom_stat.yaml"
 )
 def main(cfg: DictConfig) -> None:
     log.info("Setting up full job config")
     if cfg.full_resume:
         cfg = reload_original_config(cfg)
-    print_config(cfg)
+    # print_config(cfg)
 
     if cfg.seed:
         log.info(f"Setting seed to: {cfg.seed}")

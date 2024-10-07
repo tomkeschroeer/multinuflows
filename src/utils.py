@@ -16,13 +16,13 @@ from src.datamodules.physics import Mom4Vec, delR
 
 def read_dilepton_file(file_path: Path, require_tops: bool = False) -> DotMap:
     """Reads in data from an HDF file, returning the collection of information as a
-    DotMap object."""
-
+    DotMap object.
+    """
     # Read the delphes table as a dotmap object
     file_data = DotMap()
     with h5py.File(file_path, "r") as f:
         table = f["delphes"]
-        for key in table.keys():
+        for key in table:
             try:
                 file_data[key] = rf.structured_to_unstructured(table[key][:])
             except Exception:
@@ -40,26 +40,27 @@ def read_dilepton_file(file_path: Path, require_tops: bool = False) -> DotMap:
                 file_data[key] = np.take_along_axis(file_data[key], order, axis=1)
 
     # Change the particle entries to 4 vector objects
+    sh = file_data["neutrinos"].shape
     for key in ["MET", "neutrinos", "leptons", "jets"]:
         if key in list(file_data.keys()):
             file_data[key] = Mom4Vec(file_data[key], is_cartesian=False)
             file_data[key].to_cartesian()
 
     # Get the pairing between the lepton and the jets
-    lep_jet, antilep_jet = get_lj_pairing(
-        file_data.leptons, file_data.jets, is_b=file_data.jets.oth
-    )
-    file_data.lep_jet = lep_jet
-    file_data.antilep_jet = antilep_jet
+    # lep_jet, antilep_jet = get_lj_pairing(
+    #     file_data.leptons, file_data.jets, is_b=file_data.jets.oth
+    # )
+    # file_data.lep_jet = lep_jet
+    # file_data.antilep_jet = antilep_jet
 
     # Count the number of b quarks matched to the jets in the data
-    has_b = (file_data.jets_indices == 0).sum(axis=-1).astype("bool")
-    has_bbar = (file_data.jets_indices == 1).sum(axis=-1).astype("bool")
-    file_data.has_both_bs = has_b & has_bbar
+    # print(file_data.jets_indices)
+    # has_b = (file_data.jets_indices == 0).sum(axis=-1).astype("bool")
+    # has_bbar = (file_data.jets_indices == 1).sum(axis=-1).astype("bool")
+    # file_data.has_both_bs = has_b & has_bbar
 
-    # Count the number of btagged jets
-    file_data.at_least_two_bjets = file_data.jets.oth.sum(axis=(-1, -2)) >= 2
-
+    # # Count the number of btagged jets
+    # file_data.at_least_two_bjets = file_data.jets.oth.sum(axis=(-1, -2)) >= 2
     return file_data
 
 

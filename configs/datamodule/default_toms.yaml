@@ -1,0 +1,96 @@
+_target_: src.datamodules.dilepton.H5DataModule
+
+train_conf:
+  data_dir: ${paths.data_dir}
+  met_kins: px,py
+  lep_kins: px,py,pz,log_energy
+  jet_kins: px,py,pz,log_energy
+  nu_kins: px,py,pz
+  file_list:
+    - zprime_all.h5
+    # - 410558_all_scaled.h5
+    # - 312445_all_scaled.h5
+    # - 410156_all_scaled.h5
+    # - 346344_all_scaled.h5
+    # - 407343_all_scaled.h5
+    # - 412043_all_scaled.h5
+    # - 312443_all_scaled.h5
+    # - 410408_all_scaled.h5
+    # - 312444_all_scaled.h5
+    # - 312442_all_scaled.h5
+    # - 410218_all_scaled.h5
+    # - 407356_all_scaled.h5
+    # - 312440_all_scaled.h5
+    # - 407355_all_scaled.h5
+    # - 410465_all_scaled.h5
+    # - 407349_all_scaled.h5
+    # - 410470_all_scaled.h5
+    # - 410157_all_scaled.h5
+    # - 312441_all.h5
+    # - 410155_all_scaled.h5
+    # - 410482_all_scaled.h5
+    # - 304014_all_scaled.h5
+    # - 407354_all_scaled.h5
+    # - 410220_all_scaled.h5
+    # - 410646_all_scaled.h5
+    # - 346345_all_scaled.h5
+    # - 407342_all_scaled.h5
+    # - 410081_all_scaled.h5
+    # - 407350_all_scaled.h5
+    # - 407344_all_scaled.h5
+    # - 504346_all_scaled.h5
+    # - 410560_all_scaled.h5
+    # - 312446_all_scaled.h5
+    # - 410219_all_scaled.h5
+    # - 407348_all_scaled.h5    
+
+test_conf:
+  data_dir: ${paths.data_dir}
+  met_kins: ${..train_conf.met_kins}
+  lep_kins: ${..train_conf.lep_kins}
+  jet_kins: ${..train_conf.jet_kins}
+  nu_kins: ${..train_conf.nu_kins}
+  file_list:
+    - zprime_all.h5
+    # - 410558_all_test_scaled.h5
+    # - 312445_all_test_scaled.h5
+    # - 410156_all_test_scaled.h5
+    # - 346344_all_test_scaled.h5
+    # - 407343_all_test_scaled.h5
+    # - 412043_all_test_scaled.h5
+    # - 312443_all_test_scaled.h5
+    # - 410408_all_test_scaled.h5
+    # - 312444_all_test_scaled.h5
+    # - 312442_all_test_scaled.h5
+    # - 410218_all_test_scaled.h5
+    # - 407356_all_test_scaled.h5
+    # - 312440_all_test_scaled.h5
+    # - 407355_all_test_scaled.h5
+    # - 410465_all_test_scaled.h5
+    # - 407349_all_test_scaled.h5
+    # - 410470_all_test_scaled.h5
+    # - 410157_all_test_scaled.h5
+    # - 312441_all_test.h5
+    # - 410155_all_test_scaled.h5
+    # - 410482_all_test_scaled.h5
+    # - 304014_all_test_scaled.h5
+    # - 407354_all_test_scaled.h5
+    # - 410220_all_test_scaled.h5
+    # - 410646_all_test_scaled.h5
+    # - 346345_all_test_scaled.h5
+    # - 407342_all_test_scaled.h5
+    # - 410081_all_test_scaled.h5
+    # - 407350_all_test_scaled.h5
+    # - 407344_all_test_scaled.h5
+    # - 504346_all_test_scaled.h5
+    # - 410560_all_test_scaled.h5
+    # - 312446_all_test_scaled.h5
+    # - 410219_all_test_scaled.h5
+    # - 407348_all_test_scaled.h5
+
+loader_conf:
+  pin_memory: True
+  batch_size: 2048
+  # num_workers: 1
+
+val_frac: 0.1
