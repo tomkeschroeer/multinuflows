@@ -186,7 +186,7 @@ class NuFlows(pl.LightningModule):
     def forward(self, *args) -> Any:
         """Alias for sample required for onnx export that assumes order."""
         input_dict = dict(zip(self.input_dimensions.keys(), args, strict=False))
-        sample_dict = self.sample(input_dict, 1)
+        sample_dict = self.sample(input_dict, n_neutrinos = T.tensor([1]), evtNum=T.tensor([1]))
         return tuple(sample_dict.values())
 
     def training_step(self, batch: tuple, _batch_idx: int) -> T.Tensor:

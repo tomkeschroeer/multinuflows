@@ -5,8 +5,9 @@ from pathlib import Path
 
 import h5py
 import numpy as np
+import sys
+import os
 
-import numpy.lib.recfunctions as rf
 import pytorch_lightning as pl
 from mltools.mltools.torch_utils import train_valid_split
 from numpy.lib.recfunctions import structured_to_unstructured as stu
@@ -14,7 +15,10 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.datamodules.physics import change_from_ptetaphiE
 
-log = logging.getLogger(__name__)
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+from logger import get_logger
+
+log = get_logger(__name__)
 
 
 class H5Dataset(Dataset):
@@ -87,24 +91,23 @@ class H5Dataset(Dataset):
                     )
                 )
                 self.misc_vars = ["njets", "nbjets"]
-                self.met.append(rf.structured_to_unstructured(table["MET"][:npf]))
+                self.met.append(stu(table["MET"][:npf]))
                 self.lep_vars = list(table["leptons"].dtype.names)
                 if "mask" in self.lep_vars:
                     self.lep_vars.remove("mask")
-                self.lep.append(rf.structured_to_unstructured(table["leptons"][:npf][self.lep_vars]))
+                self.lep.append(stu(table["leptons"][:npf][self.lep_vars]))
                 self.jet_vars = list(table["jets"].dtype.names)
                 if "TopIndex" in self.jet_vars:
                     self.jet_vars.remove("TopIndex")
                 if "mask" in self.jet_vars:
                     self.jet_vars.remove("mask")
-                self.jet.append(rf.structured_to_unstructured(table["jets"][:npf][self.jet_vars]))
-                # self.jet.append(rf.structured_to_unstructured(table["leptons"][:npf][self.lep_vars]))
-                self.nu.append(rf.structured_to_unstructured(table["neutrinos"][:npf]))
+                self.jet.append(stu(table["jets"][:npf][self.jet_vars]))
+                # self.jet.append(stu(table["leptons"][:npf][self.lep_vars]))
+                self.nu.append(stu(table["neutrinos"][:npf]))
                 if "eventNumber" not in table.keys():
                     self.evtNum.append(np.zeros(shape=(len(self.nu[-1]))))
                 else:
                     self.evtNum.append(table["eventNumber"][:npf])
-                    print(len(self.evtNum[-1]))
                 self.met_vars = table["MET"].dtype.names
                 self.lep_vars = table["leptons"].dtype.names
                 self.nu_vars = table["neutrinos"].dtype.names
