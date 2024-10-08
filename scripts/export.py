@@ -2,16 +2,12 @@ from pathlib import Path
 import sys
 import pyrootutils
 import os
+import logging
 
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
-from sample_nums import (
-    sample_numbers_mc16, sample_numbers_mc20, sample_numbers_mc20_tom, sample_numbers_zprime,
-    var_names_mc16, var_names_mc20, var_names_mc20_tom, var_names_zprime,
-    base_dir_mc16, base_dir_mc20, base_dir_mc20_tom, base_dir_zprime
-)
-
-import logging
+from sample_nums import get_config
+from logger import get_logger
 
 import h5py
 import hydra
@@ -22,52 +18,43 @@ import argparse
 from mltools.mltools.hydra_utils import reload_original_config
 from mltools.mltools.torch_utils import to_np
 
-log = logging.getLogger(__name__)
-set_manually=False
-try:
+# @hydra.main(
+#     version_base=None, config_path=str(root / "configs"), config_name="export.yaml"
+# )
+log = get_logger(__name__)
+def main(): #cfg: DictConfig) -> None:
+
     parser = argparse.ArgumentParser()
-    parser.add_argument('--sampleconfig', metavar='FEATURE', type=int, required=True,
+    parser.add_argument('--sampleconfig', metavar='FEATURE', type=int, default=None,
+                        help='sampleconfig')
+    parser.add_argument('--samplename', metavar='FEATURE', type=str, default=None,
                         help='sampleconfig')
     parser.add_argument('--mc', metavar='FEATURE', type=str, required=True,
                         help='which samples are used')
     args = parser.parse_args()
-    num = args.sampleconfig
     mc = args.mc
-    set_manually=True
+    num = None if args.sampleconfig == "None" else int(args.sampleconfig)
+    sample_name = args.samplename if args.samplename != "None" else None
 
-except:
-    mc = snakemake.params.mc
-    sample_config = snakemake.input[0]
-    print(snakemake.input)
-    print(snakemake.wildcards)
-    sample_name = snakemake.wildcards["sample"]
-output_dir = f"outputs/outputs_h5_{mc}"
+    output_dir = f"outputs/outputs_h5_{mc}"
 
-if mc == "mc16":
-    sample_numbers = sample_numbers_mc16
-    var_names = var_names_mc16
-    base_dir = base_dir_mc16
-elif mc == "mc20":
-    sample_numbers = sample_numbers_mc20
-    var_names = var_names_mc20
-    base_dir = base_dir_mc20
-elif mc == "mc23":
-    sample_numbers = sample_numbers_mc20_tom
-    var_names = var_names_mc20_tom
-    base_dir = base_dir_mc20_tom
-elif mc == "mczprime":
-    sample_numbers = sample_numbers_zprime
-    var_names = var_names_zprime
-    base_dir= base_dir_zprime
-else:
-    raise ValueError("Invalid mc option. Choose from 'mc16', 'mc20', 'mc20_tom', 'mczprime'")
+    try:
+        base_dir, sample_numbers, var_names = get_config(mc)
+    except FileNotFoundError:
+        raise KeyError(f"Please provide a valid mc: {mc}")
 
-if set_manually:
-    sample_name = sample_numbers[num]
-# @hydra.main(
-#     version_base=None, config_path=str(root / "configs"), config_name="export.yaml"
-# )
-def main(): #cfg: DictConfig) -> None:
+    sample_configs = {i: f"{base_dir}{sample_numbers[i]}.yaml" for i in range(len(sample_numbers))}
+
+    if sample_name is None:
+        # sample_name = sample_numbers[num]
+        sample_name = sample_numbers[num]
+        # num = list(sample_numbers).index(sample_name)
+
+    try:
+        base_dir, sample_numbers, var_names = get_config(mc)
+    except FileNotFoundError:
+        raise KeyError(f"Please provide a valid mc: {mc}")
+
     log.info("Loading run information")
     orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/wrapper2/nuflows/configs/", file_name="old_conf.yaml", ckpt_flag="*best*")  # TODO: Change this to best
 
@@ -116,11 +103,10 @@ def main(): #cfg: DictConfig) -> None:
     # Path("outputs").mkdir(exist_ok=True, parents=True)
 
     Path(output_dir).mkdir(exist_ok=True, parents=True)
-    name = dataset.replace(".h5","")
-    with h5py.File(f"{output_dir}/{name}.h5", mode="w") as file:
+    sample_name = dataset.replace(".h5","")
+    with h5py.File(f"{output_dir}/{sample_name}.h5", mode="w") as file:
         for key in comb_dict.keys():
             file.create_dataset(key, data=to_np(comb_dict[key]))
-
 
 if __name__ == "__main__":
     main()
