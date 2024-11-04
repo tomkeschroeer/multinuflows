@@ -169,9 +169,11 @@ class NuFlows(pl.LightningModule):
             i = flow+1
             n_neu_mask = n_neutrinos == i
             if sum(n_neu_mask) != 0:
+                if i == 1:
+                    keep_evt = evtNum[n_neu_mask]
                 evtNum_masked = evtNum[n_neu_mask]
-                n_neu_mask = n_neu_mask.repeat_interleave(samples_per_event, dim=0)
-                ctxt_masked = ctxt[n_neu_mask]
+                n_neu_mask_rep = n_neu_mask.repeat_interleave(samples_per_event, dim=0)
+                ctxt_masked = ctxt[n_neu_mask_rep]
                 sampled, log_probs = self.flows[self.N_neutr.index(flow)].sample(ctxt_masked.shape[0], ctxt_masked)
                 sampled = self.target_norms[self.N_neutr.index(flow)].reverse(sampled)
                 sampled = sampled.view(-1, samples_per_event, sampled.shape[-1])
@@ -181,6 +183,11 @@ class NuFlows(pl.LightningModule):
                 out_dict[f"n_neutrinos_{i-1}"] = self.pack_outputs(sampled, i-1)
                 out_dict[f"n_neutrinos_{i-1}"]["evtNum"] = evtNum_masked
                 out_dict[f"n_neutrinos_{i-1}"]["log_probs"] = log_probs
+                for inp, val in inputs.items():
+                    if inp == "leptons" or inp == "jets":
+                        out_dict[f"n_neutrinos_{i-1}"][inp] =  val[0][n_neu_mask]
+                    else:
+                        out_dict[f"n_neutrinos_{i-1}"][inp] = val[n_neu_mask]
         return out_dict
 
     def forward(self, *args) -> Any:
