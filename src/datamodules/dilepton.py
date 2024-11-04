@@ -116,7 +116,7 @@ class H5Dataset(Dataset):
         self.lep = np.vstack(self.lep).astype(np.float32)
         self.jet = np.vstack(self.jet).astype(np.float32)
         self.nu = np.vstack(self.nu).astype(np.float32)
-        self.evtNum = np.concatenate(self.evtNum).astype(np.float32)
+        self.evtNum = np.concatenate(self.evtNum).astype(np.float64)
         log.info(f"{len(self.met)} events loaded")
 
         # Jets need to be padded so create a mask
