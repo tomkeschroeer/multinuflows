@@ -5,7 +5,7 @@ import os
 import logging
 
 root = pyrootutils.setup_root(search_from=__file__, pythonpath=True)
-sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..',)))
 from sample_nums import get_config
 from logger import get_logger
 
@@ -56,7 +56,7 @@ def main(): #cfg: DictConfig) -> None:
         raise KeyError(f"Please provide a valid mc: {mc}")
 
     log.info("Loading run information")
-    orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/wrapper2/nuflows/configs/", file_name="old_conf.yaml", ckpt_flag="*best*")  # TODO: Change this to best
+    orig_cfg = reload_original_config(path="/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_oneem_wra/nu2flows_models/all_nus_stat_eq_only2/", file_name="full_config.yaml", ckpt_flag="*best*")  # TODO: Change this to best
 
     log.info("Loading best checkpoint")
     device = T.device("cuda" if T.cuda.is_available() else "cpu")
@@ -71,7 +71,7 @@ def main(): #cfg: DictConfig) -> None:
         dataset = f"{sample_name}{dataset}"
         log.info(f"Instantiating the data module for {dataset}")
         orig_cfg.datamodule.test_conf.file_list = [dataset]
-        datamodule = hydra.utils.instantiate(orig_cfg.datamodule)
+        datamodule = hydra.utils.instantiate(orig_cfg.datamodule) 
 
         log.info("Instantiating the trainer")
         orig_cfg.trainer["enable_progress_bar"] = True
@@ -85,7 +85,8 @@ def main(): #cfg: DictConfig) -> None:
         keys = list(outputs[0].keys())
         comb_dict = {}
         keys = ['n_neutrinos_0', 'n_neutrinos_1', 'n_neutrinos_2', 'n_neutrinos_3']
-        sdkeys = ['neutrino_0', 'neutrino_1', 'neutrino_2', 'neutrino_3', 'log_probs', 'evtNum']
+        sdkeys = ['neutrino_0', 'neutrino_1', 'neutrino_2', 'neutrino_3', 'log_probs', 'evtNum', 'misc', 'met', 'leptons', 'jets']
+
         for key in keys:
             for sdkey in sdkeys:
                 key_sdkey_data = []
