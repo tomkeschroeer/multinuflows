@@ -59,18 +59,11 @@ class NuFlows(pl.LightningModule):
             setattr(self, key + "_mlp", MLP(inpt_dim, outp_dim=dim, **embed_config))
 
         # Create the normalisation layer for the targets
-        self.flows = T.nn.ModuleList([])
-        self.target_norms = T.nn.ModuleList([])
-        self.stopping = []
-        # target_dim = sum(target_dimensions.values())
-        self.N_neutr = range(N_flows) if isinstance(N_flows, int) else N_flows #4
-        # self.target_norms.append(None)
-        # self.flows.append(None)
-        for flow_n in self.N_neutr:
-            target_dim = sum(target_dimensions[f"flow_{flow_n}"].values())
-            self.target_norms.append(IterativeNormLayer(target_dim))
-            # Initialise the normalising flow
-            self.flows.append(rqs_flow(xz_dim=target_dim, ctxt_dim=dim, **flow_config))
+        target_dim = sum(target_dimensions.values())
+        self.target_norm = IterativeNormLayer(target_dim)
+
+        # Initialise the normalising flow
+        self.flow = rqs_flow(xz_dim=target_dim, ctxt_dim=dim, **flow_config))
 
     def get_context(self, inputs: dict) -> T.Tensor:
         """Pass the inputs through the transformer context extractor.
@@ -118,12 +111,12 @@ class NuFlows(pl.LightningModule):
 
     def get_targets(self, targets: dict, targ_dim) -> T.Tensor:
         """Unpack the target dictionary as a single tensor."""
-        return self.target_norms[self.N_neutr.index(targ_dim-1)](T.cat(tuple(list(targets.values())[:targ_dim]), dim=-1))
+        return self.target_norm(T.cat(tuple(targets.values()), dim=-1))
 
     def pack_outputs(self, outputs: T.Tensor, ndim) -> dict:
         """Pack the targets of the flow into a dictionary."""
         output_dict = {}
-        for key, dim in self.target_dimensions[f"flow_{ndim}"].items():
+        for key, dim in self.target_dimensions.items():
             output_dict[key] = outputs[..., :dim]
             outputs = outputs[..., dim:]
         return output_dict
@@ -151,10 +144,11 @@ class NuFlows(pl.LightningModule):
             if sum(n_neu_mask) != 0:
                 targets_masked = {k: v[n_neu_mask] for k, v in zip(list(targets.keys())[:i], list(targets.values())[:i])}
                 targ_n = self.get_targets(targets_masked, i)
-                flow_loss_i = self.flows[self.N_neutr.index(flow)].forward_kld(targ_n[...,:sum(self.target_dimensions[f"flow_{i-1}"].values())], context=ctxt[n_neu_mask])
-                loss_per_flow[f"flow_{i-1}"] = flow_loss_i
+                flow_loss_i = self.flow.forward_kld(targ_n[...,:sum(self.target_dimensions[f"flow_{i-1}"].values())], context=ctxt[n_neu_mask])
+                # loss_per_flow[f"flow_{i-1}"] = flow_loss_i
                 flow_loss = flow_loss + flow_loss_i
-        return flow_loss, loss_per_flow
+        return flow_loss
+    #, loss_per_flow
 
     def sample(self, inputs: dict, n_neutrinos, evtNum, samples_per_event: int = 256) -> dict:
         """Generate many points per sample."""

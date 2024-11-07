@@ -12,7 +12,7 @@ defaults:
   - callbacks: default.yaml
 
 seed: 12345 # For reproducibility
-network_name: all_nus
+network_name: test
 project_name: nu2flows_models # Used for both saving and wandb
 
 ckpt_path: null # Checkpoint path to resume training
