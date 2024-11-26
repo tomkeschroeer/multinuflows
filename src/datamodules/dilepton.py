@@ -138,11 +138,13 @@ class H5Dataset(Dataset):
         for i in range(1, N_neutr+1):
             mask = (self.nu_mask.sum(axis=-1) == i)
             self.n_neutrinos_truth[mask] = i
+        
+        self.misc = np.concatenate((self.misc, self.n_neutrinos_truth.reshape(-1,1)), axis=1).astype(np.float32)
 
         # Ensure that the lepton array is particle, anti (just like neutrino)
-        order = np.argsort(self.lep[..., -2])  # orders by charge
-        order = np.expand_dims(order, -1)
-        self.lep = np.take_along_axis(self.lep, order, axis=1)
+        # order = np.argsort(self.lep[..., -2])  # orders by charge
+        # order = np.expand_dims(order, -1)
+        # self.lep = np.take_along_axis(self.lep, order, axis=1)
 
         # convert to specified coordinates
         log.info("converting data to specified coordinates...")
@@ -158,6 +160,9 @@ class H5Dataset(Dataset):
         self.nu, self.nu_vars = change_from_ptetaphiE(
             self.nu, self.nu_vars, self.nu_kins, n_dim=3
         )
+        nu_nonzero = self.nu[self.nu!=0] 
+        rnd = np.random.normal(loc=np.mean(nu_nonzero), scale=np.std(nu_nonzero), size=self.nu.shape).astype(np.float32)
+        self.nu = np.where(self.nu==0, rnd, self.nu)
 
     def __len__(self) -> int:
         return len(self.met)
@@ -187,10 +192,8 @@ class H5Dataset(Dataset):
         """Return the typical dimensions of a data sample."""
         n_neutr = len(self[0][1].keys())
         return {
-                f"flow_{j}": {k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
-                for k, v in list(self[0][1].items())[:j+1]
-            }
-            for j in range(n_neutr)
+            k: v[0].shape[-1] if isinstance(v, tuple) else v.shape[-1]
+            for k, v in self[0][1].items()
         }
 
 
