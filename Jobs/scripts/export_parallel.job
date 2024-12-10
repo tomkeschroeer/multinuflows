@@ -1,0 +1,19 @@
+#!/bin/bash
+#SBATCH --job-name==nuflows_export_parallel
+#SBATCH --partition=private-dpnc-gpu
+#SBATCH --gres=gpu:1
+#SBATCH --time=2:30:00
+#SBATCH --array=0-26
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --mem=30G
+#SBATCH --output=slurm-%x-%A-%a.out
+#SBATCH --error=slurm-%x-%A-%a.out
+#SBATCH --chdir=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_onwflow/Jobs/Outputfiles
+script=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_onwflow/scripts/export_oneflow_parallel.py
+
+ScriptDir=/home/users/s/schroeer/PhD_scripts/NuFlows/nu2flows_bsm4t_onwflow/Jobs/scripts/
+SINGULARITYSETUP='apptainer exec --contain --nv -B /srv,/tmp,/home/users/s /home/users/s/schroeer/scratch/PhD/images/root_snake_upt.simg';
+RUNCOMMAND="${ScriptDir}/execute_script_export.sh ${script} $SLURM_ARRAY_TASK_ID mc23"
+srun $SINGULARITYSETUP $RUNCOMMAND
+#-360

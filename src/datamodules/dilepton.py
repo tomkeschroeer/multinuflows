@@ -35,6 +35,7 @@ class H5Dataset(Dataset):
         lep_kins: str | list = "px,py,pz,log_energy",
         jet_kins: str | list = "px,py,pz,log_energy",
         nu_kins: str | list = "px,py,pz",
+        true_misc: bool = True,
     ) -> None:
         """Parameters
         ----------
@@ -139,7 +140,10 @@ class H5Dataset(Dataset):
             mask = (self.nu_mask.sum(axis=-1) == i)
             self.n_neutrinos_truth[mask] = i
         
-        self.misc = np.concatenate((self.misc, self.n_neutrinos_truth.reshape(-1,1)), axis=1).astype(np.float32)
+        if true_misc:
+            self.misc = np.concatenate((self.misc, self.n_neutrinos_truth.reshape(-1,1)), axis=1).astype(np.float32)
+        else:
+            self.misc = np.concatenate((self.misc, self.n_neutrinos.reshape(-1,1)), axis=1).astype(np.float32)
 
         # Ensure that the lepton array is particle, anti (just like neutrino)
         # order = np.argsort(self.lep[..., -2])  # orders by charge

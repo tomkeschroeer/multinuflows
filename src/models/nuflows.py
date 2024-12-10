@@ -135,7 +135,7 @@ class NuFlows(pl.LightningModule):
     def _shared_step(self, sample: tuple) -> T.Tensor:
         """Shared step for training and validation."""
         # Unpack the sample
-        inputs, targets, _, n_neutrinos, _ = sample
+        inputs, targets, _, _, _ = sample
 
         # Get the context and the flattened targets
         ctxt = self.get_context(inputs)
@@ -166,7 +166,7 @@ class NuFlows(pl.LightningModule):
         # Sample from the flow, undo normalisation and reshape
         # for i in range(1, self.N_neutr + 1):
         target_dim = 0
-        self.N_neutr = range(4)
+        # self.N_neutr = range(4)
         for flow in self.N_neutr:
             i = flow+1
             n_neu_mask = n_neutrinos == i
@@ -211,8 +211,8 @@ class NuFlows(pl.LightningModule):
 
     def predict_step(self, batch: tuple, _batch_idx: int) -> dict:
         """Single prediction step which add generates samples."""
-        inputs, targets, n_neutrinos, _, evtNumber = batch
-        return self.sample(inputs, n_neutrinos, evtNumber)
+        inputs, _, n_neutrinos, _, evtNumber = batch
+        return self.sample(inputs, n_neutrinos, evtNumber, samples_per_event=1)
 
     def configure_optimizers(self) -> dict:
         return simple_optim_sched(self)
