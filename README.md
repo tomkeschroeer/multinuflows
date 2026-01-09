@@ -13,7 +13,7 @@
 
 
 This repository facilitates the steps required the produce and evaluate
-conditional normalising flows for neutrino regression in events with multiple neutrinos.
+conditional normalising flows for neutrino regression in events with multiple neutrinos. It is based on the repo git@github.com:rodem-hep/nu2flows.git
 - Associated papers: https://arxiv.org/abs/2207.00664
 - Associated papers: https://arxiv.org/abs/2307.02405
 
